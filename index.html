@@ -1024,6 +1024,7 @@ function parseSong(txt){
     if(m){isR=true;ls[0]={t:m[1],b:ls[0].b};if(!ls[0].t.trim())ls.shift();}
     if(!ls.length)return;
     const b={k:isR?'rit':'v',lines:ls.map(l=>l.t)};if(isR&&!rit)rit=b;blocks.push(b);});
+  if(!rit&&blocks.some(b=>b.k==='rep')){const f=blocks.find(b=>b.k==='v');if(f){f.k='rit';rit=f;}}
   return {blocks,rit};
 }
 const plainL=l=>String(l).replace(/\[[^\]]*\]/g,'').replace(/\s{2,}/g,' ').trimEnd();
