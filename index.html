@@ -1185,12 +1185,13 @@ function foglioForm(progId){
     <div class="field"><label>Riga sotto il titolo</label><input id="sub" maxlength="140" value="${esc(fLong(p.data)+(p.ora?' · ore '+p.ora:'')+(p.luogo?' · '+p.luogo:''))}"></div>
     <div class="row2"><div class="field"><label>Formato</label><select id="fmt"><option value="A4">A4</option><option value="A5">A5</option></select></div>
     <div class="field"><label>Colonne</label><select id="col"><option value="2">Due colonne</option><option value="1">Una colonna</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="fit" checked> Stringi tutto in una sola pagina</label>
     <label class="chk"><input type="checkbox" id="salmo" checked> Aggiungi il ritornello del salmo responsoriale</label>
     <label class="chk"><input type="checkbox" id="senza" checked> Mostra anche i canti senza testo (solo il titolo)</label>
     <p class="muted" style="font-size:13px;margin:8px 0 6px">Il foglio contiene solo le parole, senza accordi. Poi potrai stamparlo o salvarlo in PDF.</p>
     ${foot('Crea foglio')}</form>`,m=>{
     m.querySelector('#f').onsubmit=e=>{e.preventDefault();const g=id=>m.querySelector('#'+id);
-      const o={tit:g('tit').value.trim()||'Santa Messa',sub:g('sub').value.trim(),fmt:g('fmt').value,col:+g('col').value,salmo:g('salmo').checked,senza:g('senza').checked};
+      const o={tit:g('tit').value.trim()||'Santa Messa',sub:g('sub').value.trim(),fmt:g('fmt').value,col:+g('col').value,salmo:g('salmo').checked,senza:g('senza').checked,fit:g('fit').checked};
       closeModal();buildFoglio(p,o).catch(er=>toast('Foglio non riuscito: '+(er&&er.message||er)));};
   });
 }
@@ -1219,12 +1220,20 @@ async function buildFoglio(p,o){
   const foot=cfg('sottotitolo')?`<div class="fg-foot">${esc(cfg('sottotitolo'))}</div>`:'';
   const old=document.getElementById('libv');if(old)old.remove();
   let ps=document.getElementById('libprint');if(!ps){ps=document.createElement('style');ps.id='libprint';document.head.appendChild(ps);}
-  ps.textContent=`@page{size:${A4?'A4':'A5'} portrait;margin:${A4?'12mm 13mm':'9mm 9mm'}}
-    @media print{html,body{background:#fff!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar{display:none!important}.lib-pages{padding:0!important;display:block!important}.fg-sheet{box-shadow:none!important;width:auto!important;min-height:0!important;padding:0!important;margin:0!important}}`;
+  let pt=A4?11:9.5;
+  if(o.fit){/* misura con una copia nascosta alla larghezza di stampa e riduce il carattere finché sta in una pagina */
+    const W=A4?210-2*13-8:148-2*9-4,H=(A4?297-24:210-18)-2;
+    const tmp=document.createElement('div');tmp.className='fg-sheet';tmp.style.cssText=`position:absolute;left:-10000px;top:0;visibility:hidden;width:${W}mm;padding:0;box-shadow:none;min-height:0`;
+    tmp.innerHTML=head+`<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>`+foot;document.body.appendChild(tmp);
+    const hpx=H*96/25.4;try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
+    for(let f=pt;f>=7;f-=0.25){tmp.style.fontSize=f+'pt';pt=f;if(tmp.getBoundingClientRect().height<=hpx)break;}
+    tmp.remove();}
+  ps.textContent=`@page{size:${A4?'A4':'A5'} portrait;margin:${A4?'12mm 9mm':'9mm 7mm'}}
+    @media print{html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar,.fg-warn{display:none!important}.lib-pages{padding:0!important;display:block!important}.fg-sheet{box-shadow:none!important;width:auto!important;min-height:0!important;padding:0 ${A4?'4mm':'2mm'}!important;margin:0!important;font-size:${pt}pt!important}}`;
   const v=document.createElement('div');v.id='libv';v.className='libv';
   v.innerHTML=`<div class="lib-bar"><div><b>Foglio dei canti</b> <span style="color:#c9cdd8;font-size:13px">· ${esc(o.fmt)} · ${songs.length} canti${miss.length?` · ${miss.length} senza testo`:''}</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div>
     ${miss.length?`<div class="fg-warn">Senza testo: ${miss.map(esc).join(', ')}. Per aggiungerlo, carica nella cartella «Testi e accordi» un documento con lo stesso nome dello spartito.</div>`:''}
-    <div class="lib-pages"><div class="fg-sheet ${A4?'a4':'a5'}">${head}<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>${foot}</div></div>`;
+    <div class="lib-pages"><div class="fg-sheet ${A4?'a4':'a5'}" style="font-size:${pt}pt">${head}<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>${foot}</div></div>`;
   document.body.appendChild(v);
   v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
 }
