@@ -353,6 +353,13 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .avv{display:flex;align-items:center;gap:8px;background:var(--gold-soft);border:1px solid #eadcc1;border-radius:10px;padding:10px 12px;margin:4px 0 6px;font-size:14px;font-weight:500;color:#6e5426;cursor:pointer}
 .avv input{width:18px;height:18px;accent-color:var(--gold-2)}
 .notif-ok{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#2f6a43;background:#e6f0e8;border-radius:999px;padding:4px 10px;margin-bottom:14px}
+
+.lett-mode{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.lett-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 22px 6px}
+.lett-bar select{border:1px solid var(--line);border-radius:10px;padding:9px 34px 9px 12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238d6c38' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;-webkit-appearance:none;appearance:none;font-weight:600;color:var(--navy);font-size:15px;cursor:pointer}
+.lett-bar select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.lett-bar .lett-r{color:var(--muted);font-size:14px}
+.lett .lett-x{padding:8px 22px 20px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:60;font-size:14px;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -602,7 +609,7 @@ function viewDomenica(){
     <div class="card prog" style="margin-top:14px">${rows.length?rows.map((x,i)=>progRow(x,i)).join(''):`<div class="pad muted">Nessun canto inserito.</div>`}</div>`;
   }
   // side column
-  main+=lettureCard(sel?sel.data:nextSunday());
+  main+=lettureBox(sel);
   const nP=S.prove.filter(p=>p.data>=todayStr()).sort((a,b)=>(a.data+(a.ora||'')).localeCompare(b.data+(b.ora||'')))[0];
   const provaMini=nP?`<div class="card side-card" style="margin-bottom:16px"><h3>Prossima prova</h3><div class="mini"><div class="dt"><b>${pd(nP.data).getDate()}</b><span>${esc(fWd(nP.data))}</span></div><div class="tx"><b>${nP.ora?'Ore '+esc(nP.ora):'Prova'}${nP.luogo?' · '+esc(nP.luogo):''}</b><div>${(nP.canti||[]).length} canti da preparare</div></div></div><div style="padding:6px 12px 12px"><button class="lnk" data-act="tab" data-tab="prove">Vedi i canti della prova →</button></div></div>`:'';
   const nextA=S.appts.filter(a=>a.data>=todayStr()).sort(cmpAppt).slice(0,3);
@@ -636,10 +643,21 @@ function progRow(x,i,pre){
 
 /* ---------- letture della domenica ---------- */
 function vnUrl(date){return 'https:'+'/'+'/www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/'+String(date).split('-').join('/')+'.html';}
-function lettureCard(date){
+const LETT_ORD=['FR','PS','SR','GSP'];
+const LETT_NOME={FR:'Prima lettura',PS:'Salmo responsoriale',SR:'Seconda lettura',GSP:'Vangelo'};
+function lettureBox(sel){
+  const oggi=todayStr();
+  const progDate=sel&&sel.data&&sel.data!==oggi?sel.data:null;
+  if(S.lettMode==='prog'&&!progDate)S.lettMode='oggi';
+  const mode=S.lettMode||'oggi';
+  const date=mode==='prog'?progDate:oggi;
+  const chips=progDate?`<div class="lett-mode"><button class="chip ${mode==='oggi'?'on':''}" data-act="lett-mode" data-m="oggi">Oggi · ${esc(fShort(oggi))}</button><button class="chip ${mode==='prog'?'on':''}" data-act="lett-mode" data-m="prog">${esc(sel.titolo||'Celebrazione')} · ${esc(fShort(progDate))}</button></div>`:'';
+  return lettureCard(date,chips,mode==='oggi');
+}
+function lettureCard(date,chips,isToday){
   S.letture=S.letture||{};
   const L=S.letture[date];
-  const head=`<div class="sec-h"><h2>Letture della Messa</h2><span class="muted" style="font-size:13px">${esc(fLong(date))}</span></div>`;
+  const head=`<div class="sec-h"><h2>${isToday?'Letture del giorno':'Letture della Messa'}</h2><span class="muted" style="font-size:13px">${esc(fLong(date))}</span></div>${chips||''}`;
   if(!L){
     if(S.lettLoading!==date&&S.token){S.lettLoading=date;
       api('getLetture',S.token,date).then(r=>{S.letture[date]=r;S.lettLoading=null;if(S.tab==='domenica')render();})
@@ -648,9 +666,13 @@ function lettureCard(date){
   }
   const fonte=L.fonte||vnUrl(date);
   if(!L.ok)return head+`<div class="card pad"><div class="muted" style="margin-bottom:10px">Le letture di questa data non sono ancora disponibili in automatico (di solito compaiono pochi giorni prima).</div><a class="pill-btn" href="${esc(fonte)}" target="_blank" rel="noopener">Leggile su Vatican News ↗</a></div>`;
+  const list=L.letture.slice().sort((a,b)=>LETT_ORD.indexOf(a.k)-LETT_ORD.indexOf(b.k));
+  let cur=list.find(x=>x.k===S.lettPart)||list[0];
   return head+`<div class="card lett">
     ${L.titolo?`<div class="lett-t">${esc(L.titolo)}</div>`:''}
-    ${L.letture.map((x,i)=>`<details class="lett-i" ${x.k==='GSP'?'open':''}><summary><span class="lett-n">${esc(x.nome)}</span><span class="lett-r">${esc(x.rif||'')}</span><span class="chev">${ic('chev',16)}</span></summary><div class="lett-x">${esc(x.testo)}</div></details>`).join('')}
+    <div class="lett-bar"><select id="lett-sel" aria-label="Scegli la lettura">${list.map(x=>`<option value="${x.k}" ${x===cur?'selected':''}>${esc(LETT_NOME[x.k]||x.nome)}</option>`).join('')}</select>
+      ${cur.rif?`<span class="lett-r">${esc(cur.rif)}</span>`:''}</div>
+    <div class="lett-x">${esc(cur.testo)}</div>
     <div class="lett-f"><span>Testi liturgici: Evangelizo.org</span><a class="lnk" href="${esc(fonte)}" target="_blank" rel="noopener">Apri su Vatican News ↗</a></div>
   </div>`;
 }
@@ -1402,6 +1424,7 @@ function pwForm(role){
 
 /* ================= eventi ================= */
 $app.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='lett-sel'){S.lettPart=t.value;render();return;}
   if(t.id==='cq'){S.cq=t.value;renderCanti();}else if(t.id==='cm'){S.cm=t.value;renderCanti();}else if(t.id==='ct'){S.ct=t.value;renderCanti();}});
 $app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.grp&&d.open)S.openGrp=d.dataset.grp;},true);
 $app.addEventListener('click',e=>{
@@ -1418,6 +1441,7 @@ $app.addEventListener('click',e=>{
     case 'prog-sel':S.selProg=id;S.playing=null;render();window.scrollTo(0,0);break;
     case 'prog-new':progForm();break;
     case 'proposta':propostaForm();break;
+    case 'lett-mode':S.lettMode=el.dataset.m;render();break;
     case 'notif-send':{const k=el.dataset.kind;const lab=k==='prova'?'questa prova':k==='prog'?'questo programma':'questo appuntamento';
       confirmBox('Avvisare il coro?','Invio una notifica a tutti i telefoni iscritti per '+lab+'.','Invia notifica',async()=>{const r=await api('resendNotif',S.token,k,id);toast(r,5000);await loadAll();});break;}
     case 'testo':testoView(+el.dataset.tx);break;
@@ -1459,6 +1483,8 @@ api('publicInfo').then(p=>{S.pub=p;initPush();render();}).catch(()=>{S.netErr=tr
 if(S.token)loadAll();
 loadTesti();
 setInterval(()=>{if(S.token&&document.visibilityState==='visible'&&!busy&&$modal.classList.contains('hidden'))loadAll();},120000);
+S.lastDay=todayStr();
+setInterval(()=>{const d=todayStr();if(d!==S.lastDay){S.lastDay=d;S.lettMode='oggi';if(S.role&&S.tab==='domenica'&&$modal.classList.contains('hidden'))render();}},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.token&&Date.now()-(S.lastLoad||0)>30000)loadAll();});
 })();
 
