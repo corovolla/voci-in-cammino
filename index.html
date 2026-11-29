@@ -360,6 +360,12 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .lett-bar select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .lett-bar .lett-r{color:var(--muted);font-size:14px}
 .lett .lett-x{padding:8px 22px 20px}
+
+.lett-x.ps{white-space:normal}
+.ps-rit{font-weight:700;color:var(--navy);background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:6px;padding:8px 12px;margin:0 0 14px}
+.ps-rit b{color:var(--gold-2)}
+.ps-st{margin-bottom:14px}
+.ps-r{font-weight:700;color:var(--gold-2);font-size:.9em;margin-top:2px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:60;font-size:14px;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -653,6 +659,10 @@ function cleanLett(t){
   return t.replace(/\n{3,}/g,'\n\n');
 }
 const LETT_NOME={FR:'Prima lettura',PS:'Salmo responsoriale',SR:'Seconda lettura',GSP:'Vangelo'};
+function salmoHtml(x){
+  const rit=x.rit?decEnt(x.rit):'';
+  return `<div class="lett-x ps">${rit?`<div class="ps-rit"><b>R.</b> ${esc(rit)}</div>`:''}${x.strofe.map(s=>`<div class="ps-st">${s.map(l=>`<div>${esc(decEnt(l))}</div>`).join('')}${rit?'<div class="ps-r">R.</div>':''}</div>`).join('')}</div>`;
+}
 function lettureBox(sel){
   const oggi=todayStr();
   const progDate=sel&&sel.data&&sel.data!==oggi?sel.data:null;
@@ -680,7 +690,7 @@ function lettureCard(date,chips,isToday){
     ${L.titolo?`<div class="lett-t">${esc(decEnt(L.titolo))}</div>`:''}
     <div class="lett-bar"><select id="lett-sel" aria-label="Scegli la lettura">${list.map(x=>`<option value="${x.k}" ${x===cur?'selected':''}>${esc(LETT_NOME[x.k]||x.nome)}</option>`).join('')}</select>
       ${cur.rif?`<span class="lett-r">${esc(decEnt(cur.rif))}</span>`:''}</div>
-    <div class="lett-x">${esc(cleanLett(cur.testo))}</div>
+    ${cur.k==='PS'&&cur.strofe&&cur.strofe.length?salmoHtml(cur):`<div class="lett-x">${esc(L.v===2?decEnt(cur.testo):cleanLett(cur.testo))}</div>`}
     <div class="lett-f"><span>Testi liturgici: Evangelizo.org</span><a class="lnk" href="${esc(fonte)}" target="_blank" rel="noopener">Apri su Vatican News ↗</a></div>
   </div>`;
 }
