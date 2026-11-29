@@ -243,7 +243,7 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .lett-r{color:var(--muted);font-size:13.5px;flex:1;min-width:0}
 .lett-i .chev{color:var(--muted);transition:transform .2s}
 .lett-i[open] .chev{transform:rotate(90deg)}
-.lett-x{padding:0 22px 18px;font-family:var(--serif);font-size:18.5px;line-height:1.55;white-space:pre-wrap;color:#262a35}
+.lett-x{padding:0 22px 18px;font-family:var(--serif);font-size:18.5px;line-height:1.45;white-space:pre-wrap;color:#262a35}
 .lett-f{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 22px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--muted);background:#fbf9f5}
 
 /* ===== Selettore canti ===== */
@@ -644,6 +644,14 @@ function progRow(x,i,pre){
 /* ---------- letture della domenica ---------- */
 function vnUrl(date){return 'https:'+'/'+'/www.vaticannews.va/it/vangelo-del-giorno-e-parola-del-giorno/'+String(date).split('-').join('/')+'.html';}
 const LETT_ORD=['FR','PS','SR','GSP'];
+const ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',laquo:'«',raquo:'»',rsquo:'’',lsquo:'‘',ldquo:'“',rdquo:'”',hellip:'…',ndash:'–',mdash:'—',egrave:'è',eacute:'é',agrave:'à',igrave:'ì',ograve:'ò',ugrave:'ù',Egrave:'È',Agrave:'À'};
+function decEnt(s){return String(s||'').replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&([a-z]+);/gi,(x,n)=>ENT[n]!==undefined?ENT[n]:x);}
+function cleanLett(t){
+  t=decEnt(t).replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').trim();
+  const nl=(t.match(/\n/g)||[]).length,dbl=(t.match(/\n\n/g)||[]).length;
+  if(nl&&dbl>=nl*0.35)t=t.replace(/\n{3,}/g,'\u0000').replace(/\n\n/g,'\n').replace(/\u0000/g,'\n\n');
+  return t.replace(/\n{3,}/g,'\n\n');
+}
 const LETT_NOME={FR:'Prima lettura',PS:'Salmo responsoriale',SR:'Seconda lettura',GSP:'Vangelo'};
 function lettureBox(sel){
   const oggi=todayStr();
@@ -669,10 +677,10 @@ function lettureCard(date,chips,isToday){
   const list=L.letture.slice().sort((a,b)=>LETT_ORD.indexOf(a.k)-LETT_ORD.indexOf(b.k));
   let cur=list.find(x=>x.k===S.lettPart)||list[0];
   return head+`<div class="card lett">
-    ${L.titolo?`<div class="lett-t">${esc(L.titolo)}</div>`:''}
+    ${L.titolo?`<div class="lett-t">${esc(decEnt(L.titolo))}</div>`:''}
     <div class="lett-bar"><select id="lett-sel" aria-label="Scegli la lettura">${list.map(x=>`<option value="${x.k}" ${x===cur?'selected':''}>${esc(LETT_NOME[x.k]||x.nome)}</option>`).join('')}</select>
-      ${cur.rif?`<span class="lett-r">${esc(cur.rif)}</span>`:''}</div>
-    <div class="lett-x">${esc(cur.testo)}</div>
+      ${cur.rif?`<span class="lett-r">${esc(decEnt(cur.rif))}</span>`:''}</div>
+    <div class="lett-x">${esc(cleanLett(cur.testo))}</div>
     <div class="lett-f"><span>Testi liturgici: Evangelizo.org</span><a class="lnk" href="${esc(fonte)}" target="_blank" rel="noopener">Apri su Vatican News ↗</a></div>
   </div>`;
 }
