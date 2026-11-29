@@ -154,6 +154,7 @@ svg{flex:0 0 auto}
 .appt .mt{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:13.5px;margin-top:4px}
 .appt .mt span{display:inline-flex;align-items:center;gap:5px}
 .appt .nt{margin-top:8px;font-size:14px;white-space:pre-wrap}
+@media (max-width:640px){.appt{flex-wrap:wrap}.appt>div:last-child:not(.bd){flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:flex-end;padding-top:6px;border-top:1px solid var(--line-2)}}
 .tag{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--line-2);color:#555b6a;margin-left:8px;vertical-align:2px}
 .tag.Concerto{background:var(--gold-soft);color:var(--gold-2)}.tag.Prova{background:#e6ecf5;color:#2d4a7a}.tag.Celebrazione{background:#e6f0e8;color:#2f6a43}
 .past .appt{opacity:.55}
@@ -1293,7 +1294,7 @@ function renderCanti(){
 function viewTesti(){
   const list=S.testi.map((t,i)=>({t,i})).sort((a,b)=>a.t.titolo.localeCompare(b.t.titolo,'it'));
   const inf=S.testiInfo||{};
-  const bar=can3.proj()?`<div class="syncbar"><span><span class="dot ${S.txSync?'busy':''}"></span>${S.txSync?'Lettura della cartella Drive dei testi in corso…':`Testi letti dalla cartella Drive dei testi · si aggiornano da soli ogni 15 minuti${inf.at?' · ultimo controllo '+fWhen(inf.at):''}${inf.pending?` · ancora ${inf.pending} da leggere`:''}`}</span>${S.txSync?'':`<button class="btn ghost sm" data-act="tx-sync">${ic('sync',14)}Aggiorna testi</button>`}</div>
+  const bar=can3.proj()?`<div class="syncbar"><span><span class="dot ${S.txSync?'busy':''}"></span>${S.txSync?'Lettura della cartella Drive dei testi in corso…':`Testi letti dalla cartella Drive dei testi · si aggiornano da soli ogni pochi minuti${inf.at?' · ultimo controllo '+fWhen(inf.at):''}${inf.pending?` · ancora ${inf.pending} da leggere`:''}`}</span>${S.txSync?'':`<button class="btn ghost sm" data-act="tx-sync">${ic('sync',14)}Aggiorna testi</button>`}</div>
     ${inf.skip&&inf.skip.length?`<div class="warn"><b>File non letti:</b><br>${inf.skip.map(esc).join('<br>')}</div>`:''}`:'';
   return `<div class="sec-h"><h2>Testi e accordi</h2>${list.length?`<button class="btn ghost sm" data-act="libretto">${ic('book',14)}Crea libretto</button>`:''}</div>${bar}
   ${list.length?`<div class="card tx-list">${list.map(({t,i})=>{const c=cantoFor(t);return `<div class="canto"><div class="bd"><div class="tt">${esc(t.titolo)}</div><div class="au">${esc([c?MOM_L[c.momento]:'',t.tono&&songHasCh(t)?'Tonalità '+t.tono:(songHasCh(t)?'con accordi':'')].filter(Boolean).join(' · '))}</div></div>
