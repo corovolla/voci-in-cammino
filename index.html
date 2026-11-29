@@ -321,6 +321,29 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .pj-bar select{max-width:220px}
 .pj-bar select option{color:#000}
 .pj-bar span{color:#c9cdd8;padding:0 6px;white-space:nowrap}
+/* ===== Foglio canti ===== */
+.fg-sheet{background:#fff;color:#1a1e29;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:Georgia,"Times New Roman",serif;box-sizing:border-box}
+.fg-sheet.a4{width:210mm;min-height:297mm;padding:12mm 13mm;font-size:11pt}
+.fg-sheet.a5{width:148mm;min-height:210mm;padding:9mm;font-size:9.5pt}
+@media (max-width:820px){.fg-sheet.a4,.fg-sheet.a5{width:100%;min-height:0;padding:16px}}
+.fg-head{text-align:center;margin-bottom:1.1em}
+.fg-par{font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:#6a6f7d}
+.fg-coro{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.7em;font-weight:700;color:#13203a;line-height:1.15;margin:.15em 0 .3em}
+.fg-coro em{color:#b48f55}
+.fg-head svg{display:block;width:62%;height:1.2em;margin:0 auto .5em}
+.fg-cel{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.55em;font-weight:700;color:#13203a;line-height:1.15}
+.fg-sub{font-size:.9em;color:#6a6f7d;margin-top:.2em}
+.fg-body{column-gap:8mm;column-rule:1px solid #e6dcc8}
+.fg-song{break-inside:avoid;page-break-inside:avoid;margin-bottom:1em}
+.fg-mom{font-family:Inter,Arial,sans-serif;font-size:.68em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b48f55}
+.fg-tit{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:1.25em;color:#13203a;line-height:1.15;border-bottom:1px solid #d9cdb4;padding-bottom:.1em;margin-bottom:.35em}
+.fg-st{line-height:1.3;margin-bottom:.55em;white-space:pre-wrap}
+.fg-rit{font-weight:700}
+.fg-rep{font-style:italic;font-weight:700}
+.fg-none{margin:0}
+.fg-foot{text-align:center;font-size:.8em;color:#6a6f7d;margin-top:1em;border-top:1px solid #e6dcc8;padding-top:.5em}
+.fg-warn{background:#fff6e0;color:#5a4410;padding:10px 16px;font:14px Inter,Arial,sans-serif}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 /* ===== Libretto ===== */
 .libv{position:fixed;inset:0;z-index:90;background:#5b6070;overflow:auto;-webkit-overflow-scrolling:touch}
 .lib-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--navy);color:#fff;padding:12px 16px}
@@ -606,7 +629,7 @@ function viewDomenica(){
     const isPast=sel.data<todayStr();
     const rows=(sel.scelte||[]).filter(x=>x&&x.c);
     main=`<div class="hero">${staff('lines')}
-      ${can.progs()||can3.proj()?`<div class="acts">${can3.proj()?`<button data-act="proj-prog" data-id="${esc(sel.id)}">▶ Proietta</button><button data-act="libretto" data-id="${esc(sel.id)}">Libretto</button>`:''}${can.progs()?`${S.pub&&S.pub.onesignal?`<button data-act="notif-send" data-kind="prog" data-id="${esc(sel.id)}">Avvisa il coro</button>`:''}<button data-act="prog-edit" data-id="${esc(sel.id)}">Modifica</button><button data-act="prog-dup" data-id="${esc(sel.id)}">Duplica</button>${S.role==='direttore'?`<button data-act="prog-del" data-id="${esc(sel.id)}">Elimina</button>`:''}`:''}</div>`:''}
+      ${can.progs()||can3.proj()?`<div class="acts">${can3.proj()?`<button data-act="proj-prog" data-id="${esc(sel.id)}">▶ Proietta</button><button data-act="libretto" data-id="${esc(sel.id)}">Libretto</button><button data-act="foglio" data-id="${esc(sel.id)}">Foglio canti</button>`:''}${can.progs()?`${S.pub&&S.pub.onesignal?`<button data-act="notif-send" data-kind="prog" data-id="${esc(sel.id)}">Avvisa il coro</button>`:''}<button data-act="prog-edit" data-id="${esc(sel.id)}">Modifica</button><button data-act="prog-dup" data-id="${esc(sel.id)}">Duplica</button>${S.role==='direttore'?`<button data-act="prog-del" data-id="${esc(sel.id)}">Elimina</button>`:''}`:''}</div>`:''}
       <div class="eyebrow">${isPast?'Celebrazione passata':'Prossima celebrazione'} · ${esc(fLong(sel.data))}${sel.ora?' · ore '+esc(sel.ora):''}</div>
       <h2>${esc(sel.titolo||'Santa Messa')}</h2>
       <div class="meta">${tl(sel.tempo)}${sel.luogo?`<span>${ic('pin',14)} ${esc(sel.luogo)}</span>`:''}</div>
@@ -963,8 +986,9 @@ function mergeTesti(){
   S.testi=out;
 }
 const nt=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();
-function testoFor(c){if(!c)return null;return S.testi.find(t=>(t.drive&&t.drive===c.d)||(t.id&&t.id===c.id))||S.testi.find(t=>nt(t.titolo)===nt(c.titolo))||null;}
-function cantoFor(t){return S.canti.find(c=>(t.drive&&c.d===t.drive)||(t.id&&c.id===t.id))||S.canti.find(c=>nt(c.titolo)===nt(t.titolo))||null;}
+const ntBase=s=>nt(String(s||'').replace(/\.(pdf|docx?|odt|txt|md)$/i,'').replace(/_[^_]*_[^_]*$/,'').replace(/\(.*$/,''));
+function testoFor(c){if(!c)return null;return S.testi.find(t=>(t.drive&&t.drive===c.d)||(t.id&&t.id===c.id))||S.testi.find(t=>nt(t.titolo)===nt(c.titolo))||S.testi.find(t=>ntBase(t.titolo)===ntBase(c.titolo))||null;}
+function cantoFor(t){return S.canti.find(c=>(t.drive&&c.d===t.drive)||(t.id&&c.id===t.id))||S.canti.find(c=>nt(c.titolo)===nt(t.titolo))||S.canti.find(c=>ntBase(c.titolo)===ntBase(t.titolo))||null;}
 const txIdx=t=>S.testi.indexOf(t);
 /* accordi: notazione italiana (Do Re Mi…) o inglese (C D E…) */
 const IT_N=['Do','Re','Mi','Fa','Sol','La','Si'],IT_V=[0,2,4,5,7,9,11],EN_N=['C','D','E','F','G','A','B'];
@@ -1145,6 +1169,61 @@ async function buildLibretto(items,o){
     @media print{html,body{background:#fff!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar{display:none!important}.lib-pages{padding:0!important;gap:0!important;display:block!important}.lib-page{box-shadow:none!important;margin:0!important;break-after:page;page-break-after:always}.lib-page:last-child{break-after:auto;page-break-after:auto}}`;
   const v=document.createElement('div');v.id='libv';v.className='libv';
   v.innerHTML=`<div class="lib-bar"><div><b>${esc(o.tit)}</b> <span style="color:#c9cdd8;font-size:13px">· ${all.length} pagine · formato ${esc(o.fmt)} · ${items.length} canti</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div><div class="lib-pages">${all.join('')}</div>`;
+  document.body.appendChild(v);
+  v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
+}
+
+/* ---- foglio dei canti domenicali ---- */
+function foglioForm(progId){
+  const p=S.progs.find(x=>x.id===progId);if(!p)return;
+  const rows=(p.scelte||[]).filter(x=>x&&x.c);
+  const conT=rows.filter(x=>testoFor(cantoById(x.c))).length;
+  openModal(`<h2>Foglio dei canti</h2><form id="f">
+    <p class="muted" style="font-size:14px;margin:0 0 12px">${esc(p.titolo||'Santa Messa')} · ${esc(fLong(p.data))}<br>${conT} canti su ${rows.length} hanno il testo.</p>
+    <div class="field"><label>Titolo della celebrazione</label><input id="tit" maxlength="100" value="${esc(p.titolo||'Santa Messa')}"></div>
+    <div class="field"><label>Riga sotto il titolo</label><input id="sub" maxlength="140" value="${esc(fLong(p.data)+(p.ora?' · ore '+p.ora:'')+(p.luogo?' · '+p.luogo:''))}"></div>
+    <div class="row2"><div class="field"><label>Formato</label><select id="fmt"><option value="A4">A4</option><option value="A5">A5</option></select></div>
+    <div class="field"><label>Colonne</label><select id="col"><option value="2">Due colonne</option><option value="1">Una colonna</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="salmo" checked> Aggiungi il ritornello del salmo responsoriale</label>
+    <label class="chk"><input type="checkbox" id="senza" checked> Mostra anche i canti senza testo (solo il titolo)</label>
+    <p class="muted" style="font-size:13px;margin:8px 0 6px">Il foglio contiene solo le parole, senza accordi. Poi potrai stamparlo o salvarlo in PDF.</p>
+    ${foot('Crea foglio')}</form>`,m=>{
+    m.querySelector('#f').onsubmit=e=>{e.preventDefault();const g=id=>m.querySelector('#'+id);
+      const o={tit:g('tit').value.trim()||'Santa Messa',sub:g('sub').value.trim(),fmt:g('fmt').value,col:+g('col').value,salmo:g('salmo').checked,senza:g('senza').checked};
+      closeModal();buildFoglio(p,o).catch(er=>toast('Foglio non riuscito: '+(er&&er.message||er)));};
+  });
+}
+async function buildFoglio(p,o){
+  const rows=(p.scelte||[]).filter(x=>x&&x.c);const miss=[];
+  const songs=[];rows.forEach(x=>{const c=cantoById(x.c);if(!c)return;const t=testoFor(c);
+    if(!t){miss.push(c.titolo);if(o.senza)songs.push({mom:MOM_L[x.m]||'',tit:c.titolo,html:''});return;}
+    const P=parseSong(t.testo);
+    const html=P.blocks.map(b=>b.k==='rep'?`<div class="fg-st fg-rep">Rit.</div>`:`<div class="fg-st ${b.k==='rit'?'fg-rit':''}">${b.lines.map(l=>`<div>${esc(plainL(l))||'&nbsp;'}</div>`).join('')}</div>`).join('');
+    songs.push({mom:MOM_L[x.m]||'',tit:c.titolo,html});});
+  let salmo='';
+  if(o.salmo&&!rows.some(x=>/salmo/i.test(x.m))){toast('Preparo il foglio…');
+    try{const L=S.letture&&S.letture[p.data]||await api('getLetture',S.token,p.data);if(S.letture)S.letture[p.data]=L;
+      const ps=L&&(L.letture||[]).find(x=>x.k==='PS');if(ps&&ps.rit)salmo=`<div class="fg-song"><div class="fg-mom">Salmo responsoriale${ps.rif?' · '+esc(ps.rif.replace(/\.$/,'')):''}</div><div class="fg-st fg-rit"><div>${esc(decEnt(ps.rit))}</div></div></div>`;}catch(e){}}
+  // il salmo va dopo l'atto penitenziale / Gloria, prima dell'Alleluia
+  const iAll=songs.findIndex(s=>/alleluia|acclamazione/i.test(s.mom));
+  const parts=songs.map(s=>`<div class="fg-song">${s.mom?`<div class="fg-mom">${esc(s.mom)}</div>`:''}<div class="fg-tit">${esc(s.tit)}</div>${s.html}</div>`);
+  if(salmo){const at=iAll>=0?iAll:Math.min(parts.length,songs.findIndex(s=>/offert/i.test(s.mom))>=0?songs.findIndex(s=>/offert/i.test(s.mom)):2);parts.splice(at,0,salmo);}
+  if(!parts.length){toast('Questo programma non ha canti');return;}
+  const n=nome();const nm=n.match(/^(.*?)\s*[“"](.+?)[”"]\s*$/);
+  const A4=o.fmt==='A4';
+  const head=`<div class="fg-head"><div class="fg-par">${esc(cfg('parrocchia'))}</div>
+    <div class="fg-coro">${nm?`${esc(nm[1])} <em>${esc(nm[2])}</em>`:esc(n)}</div>
+    <svg viewBox="0 0 600 26" preserveAspectRatio="none"><g stroke="#b48f55" stroke-width="1.1">${[3,8,13,18,23].map(y=>`<line x1="0" x2="600" y1="${y}" y2="${y}"/>`).join('')}</g></svg>
+    <div class="fg-cel">${esc(o.tit)}</div>${o.sub?`<div class="fg-sub">${esc(o.sub)}</div>`:''}</div>`;
+  const foot=cfg('sottotitolo')?`<div class="fg-foot">${esc(cfg('sottotitolo'))}</div>`:'';
+  const old=document.getElementById('libv');if(old)old.remove();
+  let ps=document.getElementById('libprint');if(!ps){ps=document.createElement('style');ps.id='libprint';document.head.appendChild(ps);}
+  ps.textContent=`@page{size:${A4?'A4':'A5'} portrait;margin:${A4?'12mm 13mm':'9mm 9mm'}}
+    @media print{html,body{background:#fff!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar{display:none!important}.lib-pages{padding:0!important;display:block!important}.fg-sheet{box-shadow:none!important;width:auto!important;min-height:0!important;padding:0!important;margin:0!important}}`;
+  const v=document.createElement('div');v.id='libv';v.className='libv';
+  v.innerHTML=`<div class="lib-bar"><div><b>Foglio dei canti</b> <span style="color:#c9cdd8;font-size:13px">· ${esc(o.fmt)} · ${songs.length} canti${miss.length?` · ${miss.length} senza testo`:''}</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div>
+    ${miss.length?`<div class="fg-warn">Senza testo: ${miss.map(esc).join(', ')}. Per aggiungerlo, carica nella cartella «Testi e accordi» un documento con lo stesso nome dello spartito.</div>`:''}
+    <div class="lib-pages"><div class="fg-sheet ${A4?'a4':'a5'}">${head}<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>${foot}</div></div>`;
   document.body.appendChild(v);
   v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
 }
@@ -1466,6 +1545,7 @@ $app.addEventListener('click',e=>{
     case 'proj-tx':{const t=S.testi[+el.dataset.tx];if(t){const c=cantoFor(t);project([{t,lab:c?(MOM_L[c.momento]||''):''}]);}break;}
     case 'proj-prog':projectProg(id);break;
     case 'tx-sync':if(!S.txSync){S.txSync=true;render();api('syncTesti',S.token).then(d=>{S.txSync=false;apply(d);const r=d.syncTesti||{};toast(r.busy?'Lettura già in corso, riprova tra poco':r.letti?`${r.letti} ${r.letti===1?'testo letto':'testi letti'}${r.restanti?' · altri '+r.restanti+' tra poco':''}`:'Nessun testo nuovo o modificato');}).catch(e=>{S.txSync=false;render();toast(errMsg(e));});}break;
+    case 'foglio':foglioForm(id);break;
     case 'libretto':if(!S.testi.length)toast('Nessun testo caricato');else librettoForm(id||null);break;
     case 'prova-new':provaForm();break;
     case 'prova-edit':provaForm(find(S.prove));break;
