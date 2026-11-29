@@ -342,6 +342,7 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .fg-rep{font-style:italic;font-weight:700}
 .fg-none{margin:0}
 .fg-foot{text-align:center;font-size:.8em;color:#6a6f7d;margin-top:1em;border-top:1px solid #e6dcc8;padding-top:.5em}
+.fg-pt{width:100%;border-collapse:collapse}.fg-pt td{padding:0;vertical-align:top}.fg-sp{height:0}
 .fg-warn{background:#fff6e0;color:#5a4410;padding:10px 16px;font:14px Inter,Arial,sans-serif}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 /* ===== Libretto ===== */
@@ -529,7 +530,7 @@ const can={
   links:()=>S.role==='direttore'||S.role==='segreteria',
   audio:()=>S.role==='direttore',
   progs:()=>S.role==='direttore'||S.role==='segreteria',
-  canti:()=>S.role==='direttore',
+  canti:()=>S.role==='direttore'||S.role==='segreteria',
   settings:()=>S.role==='direttore'
 };
 const cfg=k=>(S.config&&S.config[k])||(S.pub&&S.pub.config&&S.pub.config[k])||'';
@@ -538,7 +539,7 @@ const nomeHtml=()=>{const n=nome();const m=n.match(/^(.*?)\s*[“"](.+?)[”"]\s
 const cantoById=id=>S.canti.find(c=>c.id===id);
 const audiosFor=id=>S.audios.filter(a=>a.cantoId===id);
 const thumbUrl=c=>c&&c.d?'https://drive.google.com/thumbnail?id='+encodeURIComponent(c.d)+'&sz=w320':'';
-const can2={prove:()=>S.role==='direttore'};
+const can2={prove:()=>S.role==='direttore'||S.role==='segreteria'};
 function computeNews(){
   let last=0;try{last=+localStorage.getItem('coro_seen_'+S.role)||0;}catch(e){}
   if(!last){try{localStorage.setItem('coro_seen_'+S.role,String(Date.now()));}catch(e){}S.news=[];return;}
@@ -629,7 +630,7 @@ function viewDomenica(){
     const isPast=sel.data<todayStr();
     const rows=(sel.scelte||[]).filter(x=>x&&x.c);
     main=`<div class="hero">${staff('lines')}
-      ${can.progs()||can3.proj()?`<div class="acts">${can3.proj()?`<button data-act="proj-prog" data-id="${esc(sel.id)}">▶ Proietta</button><button data-act="libretto" data-id="${esc(sel.id)}">Libretto</button><button data-act="foglio" data-id="${esc(sel.id)}">Foglio canti</button>`:''}${can.progs()?`${S.pub&&S.pub.onesignal?`<button data-act="notif-send" data-kind="prog" data-id="${esc(sel.id)}">Avvisa il coro</button>`:''}<button data-act="prog-edit" data-id="${esc(sel.id)}">Modifica</button><button data-act="prog-dup" data-id="${esc(sel.id)}">Duplica</button>${S.role==='direttore'?`<button data-act="prog-del" data-id="${esc(sel.id)}">Elimina</button>`:''}`:''}</div>`:''}
+      ${S.role?`<div class="acts">${can3.proj()?`<button data-act="proj-prog" data-id="${esc(sel.id)}">▶ Proietta</button>`:''}<button data-act="libretto" data-id="${esc(sel.id)}">Libretto</button><button data-act="foglio" data-id="${esc(sel.id)}">Foglio canti</button>${can.progs()?`${S.pub&&S.pub.onesignal?`<button data-act="notif-send" data-kind="prog" data-id="${esc(sel.id)}">Avvisa il coro</button>`:''}<button data-act="prog-edit" data-id="${esc(sel.id)}">Modifica</button><button data-act="prog-dup" data-id="${esc(sel.id)}">Duplica</button>${can.progs()?`<button data-act="prog-del" data-id="${esc(sel.id)}">Elimina</button>`:''}`:''}</div>`:''}
       <div class="eyebrow">${isPast?'Celebrazione passata':'Prossima celebrazione'} · ${esc(fLong(sel.data))}${sel.ora?' · ore '+esc(sel.ora):''}</div>
       <h2>${esc(sel.titolo||'Santa Messa')}</h2>
       <div class="meta">${tl(sel.tempo)}${sel.luogo?`<span>${ic('pin',14)} ${esc(sel.luogo)}</span>`:''}</div>
@@ -1222,18 +1223,18 @@ async function buildFoglio(p,o){
   let ps=document.getElementById('libprint');if(!ps){ps=document.createElement('style');ps.id='libprint';document.head.appendChild(ps);}
   let pt=A4?11:9.5;
   if(o.fit){/* misura con una copia nascosta alla larghezza di stampa e riduce il carattere finché sta in una pagina */
-    const W=A4?210-2*13-8:148-2*9-4,H=(A4?297-24:210-18)-2;
+    const W=A4?210-2*13:148-2*9,H=(A4?297-24:210-18)-2;
     const tmp=document.createElement('div');tmp.className='fg-sheet';tmp.style.cssText=`position:absolute;left:-10000px;top:0;visibility:hidden;width:${W}mm;padding:0;box-shadow:none;min-height:0`;
     tmp.innerHTML=head+`<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>`+foot;document.body.appendChild(tmp);
     const hpx=H*96/25.4;try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
     for(let f=pt;f>=7;f-=0.25){tmp.style.fontSize=f+'pt';pt=f;if(tmp.getBoundingClientRect().height<=hpx)break;}
     tmp.remove();}
-  ps.textContent=`@page{size:${A4?'A4':'A5'} portrait;margin:${A4?'12mm 9mm':'9mm 7mm'}}
-    @media print{html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar,.fg-warn{display:none!important}.lib-pages{padding:0!important;display:block!important}.fg-sheet{box-shadow:none!important;width:auto!important;min-height:0!important;padding:0 ${A4?'4mm':'2mm'}!important;margin:0!important;font-size:${pt}pt!important}}`;
+  ps.textContent=`@page{size:${A4?'A4':'A5'} portrait;margin:0}
+    @media print{html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar,.fg-warn{display:none!important}.lib-pages{padding:0!important;display:block!important}.fg-sheet{box-shadow:none!important;width:auto!important;min-height:0!important;padding:0 ${A4?'13mm':'9mm'}!important;margin:0!important;font-size:${pt}pt!important}.fg-sp{height:${A4?'12mm':'9mm'}!important}}`;
   const v=document.createElement('div');v.id='libv';v.className='libv';
   v.innerHTML=`<div class="lib-bar"><div><b>Foglio dei canti</b> <span style="color:#c9cdd8;font-size:13px">· ${esc(o.fmt)} · ${songs.length} canti${miss.length?` · ${miss.length} senza testo`:''}</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div>
     ${miss.length?`<div class="fg-warn">Senza testo: ${miss.map(esc).join(', ')}. Per aggiungerlo, carica nella cartella «Testi e accordi» un documento con lo stesso nome dello spartito.</div>`:''}
-    <div class="lib-pages"><div class="fg-sheet ${A4?'a4':'a5'}" style="font-size:${pt}pt">${head}<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>${foot}</div></div>`;
+    <div class="lib-pages"><div class="fg-sheet ${A4?'a4':'a5'}" style="font-size:${pt}pt"><table class="fg-pt"><thead><tr><td><div class="fg-sp"></div></td></tr></thead><tfoot><tr><td><div class="fg-sp"></div></td></tr></tfoot><tbody><tr><td>${head}<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>${foot}</td></tr></tbody></table></div></div>`;
   document.body.appendChild(v);
   v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
 }
@@ -1294,7 +1295,7 @@ function viewTesti(){
   const inf=S.testiInfo||{};
   const bar=can3.proj()?`<div class="syncbar"><span><span class="dot ${S.txSync?'busy':''}"></span>${S.txSync?'Lettura della cartella Drive dei testi in corso…':`Testi letti dalla cartella Drive dei testi · si aggiornano da soli ogni 15 minuti${inf.at?' · ultimo controllo '+fWhen(inf.at):''}${inf.pending?` · ancora ${inf.pending} da leggere`:''}`}</span>${S.txSync?'':`<button class="btn ghost sm" data-act="tx-sync">${ic('sync',14)}Aggiorna testi</button>`}</div>
     ${inf.skip&&inf.skip.length?`<div class="warn"><b>File non letti:</b><br>${inf.skip.map(esc).join('<br>')}</div>`:''}`:'';
-  return `<div class="sec-h"><h2>Testi e accordi</h2>${can3.proj()&&list.length?`<button class="btn ghost sm" data-act="libretto">${ic('book',14)}Crea libretto</button>`:''}</div>${bar}
+  return `<div class="sec-h"><h2>Testi e accordi</h2>${list.length?`<button class="btn ghost sm" data-act="libretto">${ic('book',14)}Crea libretto</button>`:''}</div>${bar}
   ${list.length?`<div class="card tx-list">${list.map(({t,i})=>{const c=cantoFor(t);return `<div class="canto"><div class="bd"><div class="tt">${esc(t.titolo)}</div><div class="au">${esc([c?MOM_L[c.momento]:'',t.tono&&songHasCh(t)?'Tonalità '+t.tono:(songHasCh(t)?'con accordi':'')].filter(Boolean).join(' · '))}</div></div>
     <button class="pill-btn" data-act="testo" data-tx="${i}">Apri</button>${can3.proj()?`<button class="pill-btn" data-act="proj-tx" data-tx="${i}">▶ Proietta</button>`:''}</div>`;}).join('')}</div>`:`<div class="empty">Nessun testo ancora caricato.</div>`}`;
 }
