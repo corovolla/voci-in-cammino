@@ -322,6 +322,47 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .pj-bar select{max-width:220px}
 .pj-bar select option{color:#000}
 .pj-bar span{color:#c9cdd8;padding:0 6px;white-space:nowrap}
+/* ===== presenze, avvisi, profilo, leggio, telecomando ===== */
+.me-row{margin:0 0 12px}
+.me-chip{display:inline-flex;align-items:center;gap:7px;border:1px dashed var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font:500 13px var(--sans);color:var(--navy);cursor:pointer}
+.pres{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+.pres-l{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pres-q{font-weight:600;font-size:14px;color:var(--navy);margin-right:2px}
+.pres-b{border:1px solid var(--line);background:var(--ivory);border-radius:999px;padding:7px 14px;font:600 13.5px var(--sans);color:var(--ink);cursor:pointer}
+.pres-b.on.si{background:var(--ok);border-color:var(--ok);color:#fff}
+.pres-b.on.no{background:var(--danger);border-color:var(--danger);color:#fff}
+.pres-r{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border:0;background:none;font:13.5px var(--sans);color:var(--muted);cursor:pointer;padding:2px 0;text-align:left}
+.pres-r b{color:var(--navy);font-size:15px}
+.pres-c{display:inline-flex;gap:8px}.pres-c span{font-size:12px}.pres-c b{font-size:13px;margin-left:2px}
+.pres-v{color:var(--gold-2);font-weight:600}
+.pl-h{font:600 15px var(--sans);color:var(--navy);margin:14px 0 8px}
+.pl-g{margin-bottom:10px}.pl-g>b{display:block;font-size:12.5px;color:var(--gold-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.pl-n{display:inline-flex;align-items:center;gap:4px;background:var(--ivory);border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;margin:0 6px 6px 0;font-size:13.5px}
+.pl-n button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 0 0 2px}
+.avvisi{margin-bottom:14px;border-left:3px solid var(--gold)}
+.av-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px 4px}
+.av-h h3{display:flex;align-items:center;gap:7px;font:600 15px var(--sans);color:var(--navy);margin:0}
+.av-i{padding:8px 16px 12px;border-top:1px solid var(--line-2)}.av-i:first-of-type{border-top:0}
+.av-t{white-space:pre-wrap;font-size:15px;line-height:1.45}
+.av-m{font-size:12.5px;color:var(--muted);margin-top:4px}
+.hist{color:var(--gold-2)}
+.aud-v{margin-top:8px;grid-column:1/-1}.aud-v span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.aud-v.mine span{color:var(--gold-2)}.aud-v audio{width:100%}
+.lg{position:fixed;inset:0;z-index:95;background:#fff;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+.lg-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.lg-bar button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:8px 11px;font:600 13px var(--sans);cursor:pointer}
+.lg-bar button.on{background:var(--gold)}
+.lg-ti{flex:1;min-width:140px;display:flex;flex-direction:column;line-height:1.2}.lg-ti b{font-size:14px}.lg-ti span{font-size:12px;color:#c9cdd8}
+.lg-r{display:flex;gap:6px;flex-wrap:wrap}
+.lg-v{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden;padding:4px;background:#fff}
+.lg-v canvas{box-shadow:0 0 0 1px #eee}
+.lg-msg{color:var(--muted);font-size:16px;padding:20px;text-align:center}
+.lg-hint{font-size:11.5px;color:var(--muted);text-align:center;padding:4px 8px 8px}
+.rm-st{background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.rm-song{font:600 13px var(--sans);color:var(--gold)}.rm-txt{font-family:var(--serif);font-size:20px;margin-top:4px;min-height:1.3em}.rm-n{font-size:12px;color:#c9cdd8;margin-top:6px}
+.rm-btns{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.rm-b{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:22px 10px;font-size:30px;color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rm-b span{font:600 13px var(--sans)}.rm-b.big{background:var(--navy);color:#fff;border-color:var(--navy)}
 /* ===== Foglio canti ===== */
 .fg-sheet{background:#fff;color:#1a1e29;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:Georgia,"Times New Roman",serif;box-sizing:border-box}
 .fg-sheet.a4{width:210mm;min-height:297mm;padding:12mm 13mm;font-size:11pt}
@@ -447,7 +488,7 @@ const ROLES={
 };
 const VOCI=['Tutti','Soprani','Contralti','Tenori','Bassi'];
 const TIPI=['Prova','Celebrazione','Concerto','Riunione','Altro'];
-const MOMENTI=[['ingresso','Ingresso'],['aspersione','Aspersione'],['kyrie','Atto penitenziale'],['gloria','Gloria'],['salmo','Salmo responsoriale'],['acclamazione','Acclamazione al Vangelo'],['spirito','Sequenza e canti allo Spirito'],['offertorio','Offertorio'],['sanctus','Santo'],['responsorio','Credo, Padre nostro e acclamazioni'],['agnus','Agnello di Dio'],['eucarestia','Comunione'],['finale','Canto finale'],['lavanda','Lavanda dei piedi'],['croce','Adorazione della Croce'],['altro','Da catalogare']];
+const MOMENTI=[['ingresso','Ingresso'],['aspersione','Aspersione'],['kyrie','Atto penitenziale'],['gloria','Gloria'],['salmo','Salmo responsoriale'],['acclamazione','Acclamazione al Vangelo'],['spirito','Sequenza e canti allo Spirito'],['rito','Rito (consenso, battesimo, cresima…)'],['offertorio','Offertorio'],['sanctus','Santo'],['responsorio','Credo, Padre nostro e acclamazioni'],['agnus','Agnello di Dio'],['eucarestia','Comunione'],['ringraziamento','Ringraziamento e firme'],['ave','Omaggio a Maria'],['congedo','Ultima raccomandazione e congedo'],['finale','Canto finale'],['lavanda','Lavanda dei piedi'],['croce','Adorazione della Croce'],['altro','Da catalogare']];
 const MOM_L=Object.fromEntries(MOMENTI);
 const MESSA_DEF=['ingresso','kyrie','gloria','salmo','acclamazione','offertorio','sanctus','agnus','eucarestia','finale'];
 const TEMPI=[['ordinario','Tempo ordinario'],['avvento','Avvento'],['natale','Natale'],['quaresima','Quaresima'],['pasqua','Pasqua'],['pentecoste','Pentecoste'],['mariano','Mariano']];
@@ -519,7 +560,7 @@ async function api(fn,...args){
   if(!j||!j.ok)throw new Error((j&&j.error)||'Errore del server');
   return j.data;
 }
-function apply(d){if(!d)return;S.config=d.config;S.pwSet=d.pwSet||{};S.canti=d.canti||[];S.appts=d.appuntamenti||[];S.progs=d.programmi||[];S.audios=d.audio||[];S.links=d.links||[];S.prove=d.prove||[];S.notif=d.notif||{};S.testiDrive=d.testi||[];S.testiInfo=d.testiInfo||{};mergeTesti();S.catMeta={syncAt:d.syncAt};computeNews();Object.keys(S.loaded).forEach(k=>S.loaded[k]=true);S.lastLoad=Date.now();render();}
+function apply(d){if(!d)return;S.config=d.config;S.pwSet=d.pwSet||{};S.canti=d.canti||[];S.appts=d.appuntamenti||[];S.progs=(d.programmi||[]).filter(p=>!p.modello);S.modelli=(d.programmi||[]).filter(p=>p.modello);S.presenze=d.presenze||[];S.avvisi=d.avvisi||[];S.audios=d.audio||[];S.links=d.links||[];S.prove=d.prove||[];S.notif=d.notif||{};S.testiDrive=d.testi||[];S.testiInfo=d.testiInfo||{};mergeTesti();S.catMeta={syncAt:d.syncAt};computeNews();Object.keys(S.loaded).forEach(k=>S.loaded[k]=true);S.lastLoad=Date.now();if(!d.__cached){S.offline=false;cacheSave(d);}render();}
 const audioSrc=a=>a&&a.fileId?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(a.fileId):'';
 const audioView=a=>a&&a.fileId?'https://drive.google.com/file/d/'+encodeURIComponent(a.fileId)+'/view':'#';
 const tl=t=>t?`<span class="tl ${esc(t)}"><i></i>${esc(TEM_L[t]||t)}</span>`:'';
@@ -548,6 +589,7 @@ function computeNews(){
   S.progs.forEach(p=>{if((p.createdAt||0)>last&&p.data>=t)n.push({ts:p.createdAt,txt:`Nuovo programma dei canti: ${p.titolo||'Santa Messa'} · ${fShort(p.data)}`,tab:'domenica',id:p.id});});
   S.prove.forEach(p=>{if((p.createdAt||0)>last&&p.data>=t)n.push({ts:p.createdAt,txt:`Nuova prova: ${fShort(p.data)}${p.ora?' ore '+p.ora:''} · ${(p.canti||[]).length} canti da preparare`,tab:'prove'});});
   S.appts.forEach(a=>{if((a.createdAt||0)>last&&a.data>=t)n.push({ts:a.createdAt,txt:`Nuovo appuntamento: ${a.titolo} · ${fShort(a.data)}${a.ora?' ore '+a.ora:''}`,tab:'calendario'});});
+  (S.avvisi||[]).forEach(a=>{if((a.createdAt||0)>last&&(!a.scadenza||a.scadenza>=t))n.push({ts:a.createdAt,txt:'Nuovo avviso: '+String(a.testo).slice(0,90),tab:'domenica'});});
   S.news=n.sort((a,b)=>b.ts-a.ts);
 }
 function newsBar(){
@@ -600,7 +642,7 @@ function viewShell(){
   else if(S.tab==='repertorio')body=viewRepertorio();
   else if(S.tab==='audio')body=viewAudio();
   else body=viewSettings();
-  const ro='';const slow=S.netErr&&S.loaded.canti?`<div class="warn">Connessione assente: i dati potrebbero non essere aggiornati.</div>`:'';
+  const ro='';const slow=S.offline?`<div class="warn">Sei senza internet: stai vedendo i dati salvati il ${esc(fWhen(S.offline))}. Gli spartiti scaricati si aprono con il pulsante Leggio.</div>`:S.netErr&&S.loaded.canti?`<div class="warn">Connessione assente: i dati potrebbero non essere aggiornati.</div>`:'';
   return `
   <aside class="side">
     <div class="brand"><div class="eyebrow">${esc(cfg('parrocchia'))}</div><div class="name">${nomeHtml()}</div><div class="dir">${esc(cfg('sottotitolo'))}</div></div>
@@ -622,7 +664,7 @@ function viewDomenica(){
   let sel=S.selProg&&S.progs.find(p=>p.id===S.selProg);
   if(!sel)sel=up[0]||past[0]||null;
   const head=`<div class="page-head"><div><div class="eyebrow">Programma dei canti</div><h1>La domenica del coro</h1></div>
-    ${can3.proposta()||can.progs()?`<div style="display:flex;gap:8px;flex-wrap:wrap">${can3.proposta()?`<button class="btn ghost" data-act="proposta">${ic('M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8L4 8.8h6.1z',16)}Proposta canti</button>`:''}${can.progs()?`<button class="btn gold" data-act="prog-new">${ic('plus',16,2.2)}Nuovo programma</button>`:''}</div>`:''}</div>`;
+    ${can3.proposta()||can.progs()||can3.proj()?`<div style="display:flex;gap:8px;flex-wrap:wrap">${can3.proj()?`<button class="btn ghost" data-act="remote">${ic('M7 2h10v20H7zM11 18h2',16)}Telecomando</button>`:''}${can3.proposta()?`<button class="btn ghost" data-act="proposta">${ic('M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8L4 8.8h6.1z',16)}Proposta canti</button>`:''}${can.progs()?`<button class="btn gold" data-act="prog-new">${ic('plus',16,2.2)}Nuovo programma</button>`:''}</div>`:''}</div>`;
   if(!S.loaded.progs||!S.loaded.canti)return head+`<div class="loading">Caricamento…</div>`;
   let main='';
   if(!sel){
@@ -631,14 +673,16 @@ function viewDomenica(){
     const isPast=sel.data<todayStr();
     const rows=(sel.scelte||[]).filter(x=>x&&x.c);
     main=`<div class="hero">${staff('lines')}
-      ${S.role?`<div class="acts">${can3.proj()?`<button data-act="proj-prog" data-id="${esc(sel.id)}">▶ Proietta</button>`:''}<button data-act="libretto" data-id="${esc(sel.id)}">Libretto</button><button data-act="foglio" data-id="${esc(sel.id)}">Foglio canti</button>${can.progs()?`${S.pub&&S.pub.onesignal?`<button data-act="notif-send" data-kind="prog" data-id="${esc(sel.id)}">Avvisa il coro</button>`:''}<button data-act="prog-edit" data-id="${esc(sel.id)}">Modifica</button><button data-act="prog-dup" data-id="${esc(sel.id)}">Duplica</button>${can.progs()?`<button data-act="prog-del" data-id="${esc(sel.id)}">Elimina</button>`:''}`:''}</div>`:''}
+      ${S.role?`<div class="acts">${can3.proj()?`<button data-act="proj-prog" data-id="${esc(sel.id)}">▶ Proietta</button>`:''}<button data-act="leggio-prog" data-id="${esc(sel.id)}">Leggio</button><button data-act="libretto" data-id="${esc(sel.id)}">Libretto</button><button data-act="foglio" data-id="${esc(sel.id)}">Foglio canti</button><button data-act="offline" data-id="${esc(sel.id)}">${rows.length&&rows.every(x=>{const c=cantoById(x.c);return !c||!c.d||S.offPdf[c.d];})?'✓ Senza internet':'Scarica per senza internet'}</button>${can.progs()?`${S.pub&&S.pub.onesignal?`<button data-act="notif-send" data-kind="prog" data-id="${esc(sel.id)}">Avvisa il coro</button>`:''}<button data-act="prog-edit" data-id="${esc(sel.id)}">Modifica</button><button data-act="prog-dup" data-id="${esc(sel.id)}">Duplica</button>${can.progs()?`<button data-act="prog-del" data-id="${esc(sel.id)}">Elimina</button>`:''}`:''}</div>`:''}
       <div class="eyebrow">${isPast?'Celebrazione passata':'Prossima celebrazione'} · ${esc(fLong(sel.data))}${sel.ora?' · ore '+esc(sel.ora):''}</div>
       <h2>${esc(sel.titolo||'Santa Messa')}</h2>
-      <div class="meta">${tl(sel.tempo)}${sel.luogo?`<span>${ic('pin',14)} ${esc(sel.luogo)}</span>`:''}</div>
+      <div class="meta">${sel.tipo&&sel.tipo!=='messa'?`<span class="tl"><i></i>${esc(TIPO_L[sel.tipo]||'')}</span>`:''}${tl(sel.tempo)}${sel.luogo?`<span>${ic('pin',14)} ${esc(sel.luogo)}</span>`:''}</div>
       ${sel.note?`<div class="note">${esc(sel.note)}</div>`:''}
     </div>
-    <div class="card prog" style="margin-top:14px">${rows.length?rows.map((x,i)=>progRow(x,i)).join(''):`<div class="pad muted">Nessun canto inserito.</div>`}</div>`;
+    ${presBox('prog',sel.id,isPast)}
+    <div class="card prog" style="margin-top:14px">${rows.length?rows.map((x,i)=>progRow(x,i,null,rows.map(r=>r.c))).join(''):`<div class="pad muted">Nessun canto inserito.</div>`}</div>`;
   }
+  main=avvisiBox()+`<div class="me-row">${meChip()}</div>`+main;
   // side column
   main+=lettureBox(sel);
   const nP=S.prove.filter(p=>p.data>=todayStr()).sort((a,b)=>(a.data+(a.ora||'')).localeCompare(b.data+(b.ora||'')))[0];
@@ -658,16 +702,18 @@ function viewDomenica(){
     ${lastAud.length?`<div class="card side-card" style="margin-top:16px"><h3>Ultimi audio</h3>
       ${lastAud.map(a=>`<div class="mini"><div class="dt" style="color:var(--gold-2)">${ic('play',18)}</div><div class="tx"><b>${esc(a.titolo)}</b><div>${esc(a.voce||'Tutti')}${a.durata?' · '+fDur(a.durata):''}</div></div></div>`).join('')}
       <div style="padding:6px 12px 12px"><button class="lnk" data-act="tab" data-tab="audio">Tutti gli audio →</button></div></div>`:''}`;
-  return head+`<div class="grid2"><div>${main}</div><div>${side}</div></div>`;
+  return head+`<div class="grid2"><div>${main}</div><div>${side}${modelliBox()}</div></div>`;
 }
 function progItem(p,sel){return `<div class="item ${sel&&sel.id===p.id?'sel':''}" data-act="prog-sel" data-id="${esc(p.id)}"><div class="dt" style="flex:0 0 44px;text-align:center"><b class="serif" style="display:block;font-size:24px;line-height:1;color:var(--navy)">${pd(p.data).getDate()}</b><span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">${esc(F({month:'short'}).format(pd(p.data)).replace('.',''))}</span></div><div style="flex:1;min-width:0"><b style="font-weight:600">${esc(p.titolo||'Santa Messa')}</b><div style="font-size:12.5px;color:var(--muted)">${esc(TEM_L[p.tempo]||'')}</div></div></div>`;}
-function progRow(x,i,pre){
-  const c=cantoById(x.c);const auds=c?audiosFor(c.id):[];const key=(pre||'p')+i+'-'+x.c;
+function progRow(x,i,pre,seq){
+  const c=cantoById(x.c);const auds=c?audiosFor(c.id):[];const key=(pre||'p')+i+'-'+x.c;const mv=me().voce;
+  const ord=a=>a.voce===mv?0:a.voce==='Tutti'||!a.voce?1:2;const sa=auds.slice().sort((a,b)=>ord(a)-ord(b));
+  const mine=mv&&auds.some(a=>a.voce===mv);
   return `<div class="prow"><div class="mo">${esc(x.label||MOM_L[x.m]||x.m)}</div>
     <div>${c?`<div class="ti">${esc(c.titolo)}</div>${c.autore?`<div class="au">${esc(c.autore)}</div>`:''}`:`<div class="ti muted">Canto non più in repertorio</div>`}</div>
-    <div class="ac">${c&&testoFor(c)?txPill(testoFor(c)):''}${c&&cUrl(c)?`<a class="pill-btn" href="${esc(safeUrl(cUrl(c)))}" target="_blank" rel="noopener">${ic('doc',15)}Spartito</a>`:''}
-      ${auds.length?`<button class="pill-btn" data-act="play" data-key="${esc(key)}">${ic('play',13)}Ascolta</button>`:''}</div>
-    ${auds.length&&S.playing===key?auds.map(a=>`<audio controls autoplay data-key="${esc(key+a.id)}" src="${esc(audioSrc(a))}" title="${esc(a.titolo)}"></audio>`).join(''):''}
+    <div class="ac">${c&&testoFor(c)?txPill(testoFor(c)):''}${c&&cUrl(c)?`<a class="pill-btn" href="${esc(safeUrl(cUrl(c)))}" target="_blank" rel="noopener">${ic('doc',15)}Spartito</a>`:''}${c&&c.d?`<button class="pill-btn" data-act="leggio" data-id="${esc(c.id)}"${seq?` data-seq="${esc(seq.join(','))}"`:''}>${S.offPdf[c.d]?'✓ ':''}Leggio</button>`:''}
+      ${auds.length?`<button class="pill-btn" data-act="play" data-key="${esc(key)}">${ic('play',13)}Ascolta${mine?' · '+esc(mv):''}</button>`:''}</div>
+    ${auds.length&&S.playing===key?sa.map((a,k)=>`<div class="aud-v ${a.voce===mv?'mine':''}"><span>${esc(a.voce||'Tutti')}${a.voce===mv?' · la tua voce':''}</span><audio controls ${k===0?'autoplay':'preload="none"'} data-key="${esc(key+a.id)}" src="${esc(audioSrc(a))}" title="${esc(a.titolo)}"></audio></div>`).join(''):''}
   </div>`;
 }
 
@@ -703,8 +749,8 @@ function lettureCard(date,chips,isToday){
   const head=`<div class="sec-h"><h2>${isToday?'Letture del giorno':'Letture della Messa'}</h2><span class="muted" style="font-size:13px">${esc(fLong(date))}</span></div>${chips||''}`;
   if(!L){
     if(S.lettLoading!==date&&S.token){S.lettLoading=date;
-      api('getLetture',S.token,date).then(r=>{S.letture[date]=r;S.lettLoading=null;if(S.tab==='domenica')render();})
-        .catch(()=>{S.letture[date]={ok:false,fonte:vnUrl(date)};S.lettLoading=null;if(S.tab==='domenica')render();});}
+      api('getLetture',S.token,date).then(r=>{S.letture[date]=r;S.lettLoading=null;try{if(r&&r.ok)localStorage.setItem('coro_lett_'+date,JSON.stringify(r));}catch(e){}if(S.tab==='domenica')render();})
+        .catch(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('coro_lett_'+date)||'null');}catch(e){}S.letture[date]=c||{ok:false,fonte:vnUrl(date)};S.lettLoading=null;if(S.tab==='domenica')render();});}
     return head+`<div class="card pad muted">Caricamento delle letture…</div>`;
   }
   const fonte=L.fonte||vnUrl(date);
@@ -737,14 +783,15 @@ function provaCard(p){
     <div class="mt">${p.ora?`<span>${ic('clock',14)}ore ${esc(p.ora)}${p.oraFine?' – '+esc(p.oraFine):''}</span>`:''}${p.luogo?`<span>${ic('pin',14)}${esc(p.luogo)}</span>`:''}<span>${canti.length} canti</span></div>
     ${p.note?`<div class="nt">${esc(p.note)}</div>`:''}</div>
     ${can2.prove()?`<div>${S.pub&&S.pub.onesignal?`<button class="lnk" data-act="notif-send" data-kind="prova" data-id="${esc(p.id)}">Avvisa il coro</button>`:''}<button class="lnk" data-act="prova-edit" data-id="${esc(p.id)}">Modifica</button><button class="lnk" data-act="prova-del" data-id="${esc(p.id)}">Elimina</button></div>`:''}</div>
-    ${canti.length?`<div class="prog" style="margin-top:0;border-top:1px solid var(--line-2)">${canti.map((c,i)=>{const k=cantoById(c);return progRow({c,label:k?(MOM_L[k.momento]||''):''},i,'v'+p.id+'-');}).join('')}</div>`:''}
+    <div style="padding:0 16px 12px">${presBox('prova',p.id,p.data<todayStr())}</div>
+    ${canti.length?`<div class="prog" style="margin-top:0;border-top:1px solid var(--line-2)">${canti.map((c,i)=>{const k=cantoById(c);return progRow({c,label:k?(MOM_L[k.momento]||''):''},i,'v'+p.id+'-',canti);}).join('')}</div>`:''}
   </div>`;
 }
 
 /* ---------- selettore canti con ricerca e anteprima ---------- */
 function cantoOptions(m,tempo,selected,q){
   const byT=(a,b)=>a.titolo.localeCompare(b.titolo,'it');
-  const lab=c=>esc(c.titolo+(c.autore?' — '+c.autore:''));
+  const lab=c=>{const h=storico(c.id);return esc(c.titolo+(c.autore?' — '+c.autore:'')+(h.n?' · cantato '+fAgo(h.last):''));};
   const opt=c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${lab(c)}</option>`;
   const nq=norm(q||'').trim();
   let pool=S.canti;
@@ -1047,12 +1094,13 @@ function testoView(i){
     m.querySelector('#sgc').innerHTML=(ch?`<div class="sg-tools"><label class="pr-opt"><input type="checkbox" id="sgch" ${S.showCh?'checked':''}> Mostra accordi</label>
       ${on?`<span class="sg-tr"><button type="button" class="btn ghost sm" data-tr="-1">− ½ tono</button><span>${t.tono?'Tonalità <b>'+esc(trCh(t.tono,n))+'</b>':'Trasposizione'}${n?` (${n>0?'+':''}${n})`:''}</span><button type="button" class="btn ghost sm" data-tr="1">+ ½ tono</button>${n?'<button type="button" class="lnk" data-tr="0">Originale</button>':''}</span>`:''}</div>`:'')+
       `<div class="sg">${songBody(t,n,on)}</div>`;};
-  openModal(`<div class="sg-h"><div><h2 style="margin:0">${esc(t.titolo)}</h2>${(t.autore||(c&&c.autore))?`<div class="muted">${esc(t.autore||c.autore)}</div>`:''}</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${can3.proj()?`<button type="button" class="btn gold sm" id="sgp">${ic('M3 4h18v12H3zM8 20h8M12 16v4',14)}Proietta</button>`:''}${c&&cUrl(c)?`<a class="btn ghost sm" href="${esc(safeUrl(cUrl(c)))}" target="_blank" rel="noopener">Spartito</a>`:''}<button type="button" class="btn ghost sm" data-close>Chiudi</button></div></div><div id="sgc"></div>`,m=>{
+  openModal(`<div class="sg-h"><div><h2 style="margin:0">${esc(t.titolo)}</h2>${(t.autore||(c&&c.autore))?`<div class="muted">${esc(t.autore||c.autore)}</div>`:''}${c&&storico(c.id).n?`<div class="muted" style="font-size:12.5px">${esc(storicoTxt(c.id))}</div>`:''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${can3.proj()?`<button type="button" class="btn gold sm" id="sgp">${ic('M3 4h18v12H3zM8 20h8M12 16v4',14)}Proietta</button>`:''}${c&&cUrl(c)?`<a class="btn ghost sm" href="${esc(safeUrl(cUrl(c)))}" target="_blank" rel="noopener">Spartito</a>`:''}${c&&c.d?`<button type="button" class="btn ghost sm" id="sglg">Leggio</button>`:''}<button type="button" class="btn ghost sm" data-close>Chiudi</button></div></div><div id="sgc"></div>`,m=>{
     draw(m);
     m.querySelector('#sgc').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;const v=+b.dataset.tr;let n=v===0?0:(S.tr[tk]||0)+v;if(n>6)n-=12;if(n<-6)n+=12;S.tr[tk]=n;draw(m);});
     m.querySelector('#sgc').addEventListener('change',e=>{if(e.target.id==='sgch'){S.showCh=e.target.checked;draw(m);}});
     const p=m.querySelector('#sgp');if(p)p.onclick=()=>{closeModal();project([{t,lab:c?(MOM_L[c.momento]||''):''}]);};
+    const lg=m.querySelector('#sglg');if(lg)lg.onclick=()=>{closeModal();leggio([c.id]);};
   },true);
 }
 /* ---- proiezione ---- */
@@ -1071,7 +1119,7 @@ function project(items){
   const songs=[];sl.forEach((s,k)=>{if(s.k==='title')songs.push([k,s.titolo]);});
   el.innerHTML=`<div class="pj-s"><div class="pj-t"></div></div><div class="pj-bar"><button data-pj="prev">◀</button><span id="pjc"></span><button data-pj="next">▶</button>
     ${songs.length>1?`<select id="pjs">${songs.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select>`:''}
-    <button data-pj="black">Schermo nero</button><button data-pj="fs">Schermo intero</button><button data-pj="exit">Esci</button></div>`;
+    <button data-pj="black">Schermo nero</button>${can3.proj()&&S.token?'<button data-pj="remote" id="pjrm">Telecomando</button>':''}<button data-pj="fs">Schermo intero</button><button data-pj="exit">Esci</button></div>`;
   document.body.appendChild(el);
   const box=el.querySelector('.pj-s'),tx=el.querySelector('.pj-t');
   const fit=()=>{let lo=14,hi=Math.max(40,window.innerHeight*(tx.classList.contains('title')?0.13:0.105));for(let k=0;k<14;k++){const mid=(lo+hi)/2;tx.style.fontSize=mid+'px';if(tx.scrollHeight<=box.clientHeight&&tx.scrollWidth<=box.clientWidth&&tx.offsetHeight<=box.clientHeight&&tx.offsetWidth<=box.clientWidth)lo=mid;else hi=mid;}tx.style.fontSize=Math.floor(lo)+'px';};
@@ -1080,8 +1128,12 @@ function project(items){
     tx.style.whiteSpace='nowrap';fit();if(parseFloat(tx.style.fontSize)<34){tx.style.whiteSpace='normal';fit();}
     el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length;const ss=el.querySelector('#pjs');if(ss){let cur=0;songs.forEach(([k])=>{if(k<=i)cur=k;});ss.value=cur;}};
   const go=d=>{const n=Math.max(0,Math.min(sl.length-1,i+d));if(n!==i){i=n;el.classList.remove('black');show();}};
+  let rmCode='',rmN=0,rmT=null,rmBusy=false;
+  const rmState=()=>{const s=sl[i];let cur=0;songs.forEach(([k])=>{if(k<=i)cur=k;});return {i,n:sl.length,song:s.song||s.titolo||'',text:s.k==='title'?(s.lab||'Titolo'):(s.lines||[]).slice(0,2).join(' / '),songs,curSong:cur,black:el.classList.contains('black')};};
+  const rmPoll=async()=>{if(rmBusy||!rmCode)return;rmBusy=true;try{const q=await api('pjPoll',S.token,rmCode,rmState(),rmN);(q||[]).forEach(c=>{rmN=Math.max(rmN,c.n);if(c.cmd==='next')go(1);else if(c.cmd==='prev')go(-1);else if(c.cmd==='black')el.classList.toggle('black');else if(c.cmd==='goto'&&c.arg!=null){i=Math.max(0,Math.min(sl.length-1,+c.arg));el.classList.remove('black');show();}});if(q&&q.length)api('pjPoll',S.token,rmCode,rmState(),rmN).catch(()=>{});}catch(e){}rmBusy=false;};
+  const rmStart=()=>{if(rmCode)return;rmCode=String(1000+Math.floor(Math.random()*9000));const b=el.querySelector('#pjrm');if(b)b.textContent='Codice '+rmCode;toast('Sul telefono apri Telecomando e scrivi il codice '+rmCode,6000);rmPoll();rmT=setInterval(rmPoll,2000);};
   const ui=()=>{el.classList.add('ui');clearTimeout(hideT);hideT=setTimeout(()=>el.classList.remove('ui'),2500);};
-  const exit=()=>{document.removeEventListener('keydown',key,true);window.removeEventListener('resize',show);clearTimeout(hideT);try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}el.remove();};
+  const exit=()=>{if(rmT){clearInterval(rmT);api('pjPoll',S.token,rmCode,{ended:true},rmN).catch(()=>{});}document.removeEventListener('keydown',key,true);window.removeEventListener('resize',show);clearTimeout(hideT);try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}el.remove();};
   const key=e=>{const k=e.key;
     if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();e.stopPropagation();go(1);}
     else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();go(-1);}
@@ -1091,7 +1143,7 @@ function project(items){
   document.addEventListener('keydown',key,true);window.addEventListener('resize',show);
   el.addEventListener('mousemove',ui);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-pj]');
-    if(b){const a=b.dataset.pj;if(a==='prev')go(-1);else if(a==='next')go(1);else if(a==='black')el.classList.toggle('black');else if(a==='exit')exit();
+    if(b){const a=b.dataset.pj;if(a==='prev')go(-1);else if(a==='next')go(1);else if(a==='black')el.classList.toggle('black');else if(a==='exit')exit();else if(a==='remote')rmStart();
       else if(a==='fs'){try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();}catch(err){}}ui();return;}
     if(e.target.closest('.pj-bar'))return;
     if(e.clientY>window.innerHeight*0.82){ui();return;}
@@ -1285,10 +1337,10 @@ function renderCanti(){
   const extra=list.filter(c=>!MOM_L[c.momento]);if(extra.length)groups.push(['?','Altri canti',extra]);
   const open=filtered||groups.length===1;
   box.innerHTML=groups.map(([k,l,arr])=>`<details class="grp" ${open||S.openGrp===k?'open':''} data-grp="${k}"><summary><h3>${esc(l)}</h3><span class="n">${arr.length} canti <span class="chev">${ic('chev',16)}</span></span></summary>
-    ${arr.slice().sort((a,b)=>a.titolo.localeCompare(b.titolo,'it')).map(c=>`<div class="canto"><div class="bd"><div class="tt">${esc(c.titolo)}${c.tempo&&c.tempo!=='ordinario'?tl(c.tempo):''}</div>${c.autore?`<div class="au">${esc(c.autore)}</div>`:''}</div>
+    ${arr.slice().sort((a,b)=>a.titolo.localeCompare(b.titolo,'it')).map(c=>`<div class="canto"><div class="bd"><div class="tt">${esc(c.titolo)}${c.tempo&&c.tempo!=='ordinario'?tl(c.tempo):''}</div>${c.autore||storico(c.id).n?`<div class="au">${esc(c.autore||'')}${storico(c.id).n?`<span class="hist">${c.autore?' · ':''}${esc(storicoTxt(c.id,1))}</span>`:''}</div>`:''}</div>
       ${audiosFor(c.id).length?`<span class="muted" title="Audio disponibile">${ic('wave',16)}</span>`:''}
       ${testoFor(c)?txPill(testoFor(c),1):''}
-      ${cUrl(c)?`<a class="pill-btn" href="${esc(safeUrl(cUrl(c)))}" target="_blank" rel="noopener">${ic('doc',14)}Spartito</a>`:''}
+      ${cUrl(c)?`<a class="pill-btn" href="${esc(safeUrl(cUrl(c)))}" target="_blank" rel="noopener">${ic('doc',14)}Spartito</a>`:''}${c.d?`<button class="pill-btn" data-act="leggio" data-id="${esc(c.id)}">${S.offPdf[c.d]?'✓ ':''}Leggio</button>`:''}
       ${can.canti()?`<button class="lnk" data-act="canto-edit" data-id="${esc(c.id)}">Modifica</button>`:''}</div>`).join('')}</details>`).join('');
 }
 function viewTesti(){
@@ -1312,7 +1364,7 @@ function viewAudio(){
   let head=`<div class="page-head"><div><div class="eyebrow">Registrazioni per lo studio</div><h1>Audio</h1></div>${can.audio()?`<button class="btn gold" data-act="audio-new">${ic('plus',16,2.2)}Carica audio</button>`:''}</div>`;
   if(!S.loaded.audios)return head+`<div class="loading">Caricamento…</div>`;
   if(!S.audios.length)return head+`<div class="empty"><b>Ancora nessun audio</b>${can.audio()?'Carica le registrazioni delle parti o delle prove.':'Qui troverai le registrazioni caricate dal direttore.'}</div>`;
-  const chips=`<div class="chips">${['Tutte',...VOCI].map(v=>`<button class="chip ${S.voce===v?'on':''}" data-act="voce" data-voce="${v}">${v==='Tutte'?'Tutte le voci':v}</button>`).join('')}</div>`;
+  const chips=`<div class="me-row">${meChip()}</div><div class="chips">${['Tutte',...VOCI].map(v=>`<button class="chip ${S.voce===v?'on':''}" data-act="voce" data-voce="${v}">${v==='Tutte'?'Tutte le voci':v}${v===me().voce?' · la tua':''}</button>`).join('')}</div>`;
   const list=S.audios.filter(a=>S.voce==='Tutte'||a.voce===S.voce||a.voce==='Tutti');
   return head+chips+(list.length?`<div class="stack">${list.map(a=>{const c=a.cantoId&&cantoById(a.cantoId);return `<div class="card aud"><div class="top"><div><h3>${esc(a.titolo)}</h3>
     <div class="mt">${c?`<span>${esc(c.titolo)}</span>`:a.brano?`<span>${esc(a.brano)}</span>`:''}<span>${esc(a.voce||'Tutti')}</span>${a.durata?`<span>${fDur(a.durata)}</span>`:''}<span>${esc(fDay(a.createdAt))}</span></div></div>
@@ -1330,6 +1382,168 @@ function viewSettings(){
     ${Object.entries(ROLES).map(([k,r])=>`<div class="set-row"><div><div class="k">Password ${r.label}</div><div class="v">${pw[k]?'Impostata':'Nessuna password: accesso libero'}</div></div><button class="btn ghost sm" data-act="set-pw" data-role="${k}">Cambia</button></div>`).join('')}
   </div>
   <p class="muted" style="font-size:13px;margin-top:14px">Le password separano le tre aree dell'app: il server controlla ogni modifica, quindi chi entra come corista può solo consultare.</p>`;
+}
+
+/* ================= profilo, presenze, avvisi, storico, celebrazioni ================= */
+const SEZ=['Soprani','Contralti','Tenori','Bassi'];
+const nomeKeyC=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();
+function me(){try{return JSON.parse(localStorage.getItem('coro_me')||'null')||{};}catch(e){return {};}}
+function setMe(o){try{localStorage.setItem('coro_me',JSON.stringify(o));}catch(e){}}
+function profiloForm(after){const m0=me();
+  openModal(`<h2>Il tuo profilo</h2><form id="f"><p class="muted" style="font-size:14px;margin:0 0 12px">Serve per segnare le presenze e per mostrarti per primi gli audio della tua voce. Resta salvato solo su questo telefono.</p>
+    <div class="field"><label>Nome e cognome</label><input id="nm" required maxlength="60" value="${esc(m0.nome||'')}" placeholder="Es. Maria Rossi" autocomplete="name"></div>
+    <div class="field"><label>La tua voce</label><select id="vc">${SEZ.map(v=>`<option ${m0.voce===v?'selected':''}>${v}</option>`).join('')}</select></div>${foot('Salva')}</form>`,m=>{
+    m.querySelector('#f').onsubmit=e=>{e.preventDefault();const o={nome:m.querySelector('#nm').value.trim().replace(/\s+/g,' '),voce:m.querySelector('#vc').value};if(!o.nome)return;
+      setMe(o);S.voce=o.voce;closeModal();toast('Profilo salvato');if(after)after();else render();};});
+}
+function meChip(){const m0=me();return `<button class="me-chip" data-act="profilo">${ic('M20 21a8 8 0 0 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8',15)}${m0.nome?`${esc(m0.nome)} · ${esc(m0.voce||'')}`:'Imposta il tuo nome e la tua voce'}</button>`;}
+function presOf(kind,ev){return (S.presenze||[]).filter(p=>p.kind===kind&&p.ev===ev);}
+function myPres(kind,ev){const k=nomeKeyC(me().nome);return k?presOf(kind,ev).find(p=>nomeKeyC(p.nome)===k):null;}
+function presBox(kind,ev,past){
+  const L=presOf(kind,ev);const si=L.filter(p=>p.stato==='si'),no=L.filter(p=>p.stato==='no');const mine=myPres(kind,ev);
+  const cnt=SEZ.map(v=>`<span title="${v}">${v[0]}<b>${si.filter(p=>p.voce===v).length}</b></span>`).join('');
+  return `<div class="pres">${past?'':`<div class="pres-l"><span class="pres-q">Ci sarai?</span><button class="pres-b ${mine&&mine.stato==='si'?'on si':''}" data-act="pres" data-kind="${kind}" data-id="${esc(ev)}" data-st="si">Ci sono</button><button class="pres-b ${mine&&mine.stato==='no'?'on no':''}" data-act="pres" data-kind="${kind}" data-id="${esc(ev)}" data-st="no">Non ci sono</button></div>`}
+    <button class="pres-r" data-act="pres-list" data-kind="${kind}" data-id="${esc(ev)}"><span><b>${si.length}</b> ${si.length===1?'presente':'presenti'}${no.length?` · ${no.length} ${no.length===1?'assente':'assenti'}`:''}</span><span class="pres-c">${cnt}</span><span class="pres-v">Vedi chi c'è ›</span></button></div>`;
+}
+async function setPres(kind,ev,st){const m0=me();
+  if(!m0.nome){profiloForm(()=>setPres(kind,ev,st));return;}
+  const cur=myPres(kind,ev);if(cur&&cur.stato===st)st='';
+  const k=nomeKeyC(m0.nome);S.presenze=(S.presenze||[]).filter(p=>!(p.kind===kind&&p.ev===ev&&nomeKeyC(p.nome)===k));
+  if(st)S.presenze.push({kind,ev,nome:m0.nome,voce:m0.voce,stato:st});render();
+  try{const r=await api('savePresenza',S.token,kind,ev,m0.nome,m0.voce,st);S.presenze=r.presenze;cacheSave();render();toast(st==='si'?'Presenza segnata':st==='no'?'Assenza segnata':'Risposta tolta');}
+  catch(e){toast('Non salvata: '+errMsg(e));loadAll();}
+}
+function presList(kind,ev){
+  const ob=kind==='prova'?S.prove.find(x=>x.id===ev):S.progs.find(x=>x.id===ev);
+  const title=ob?(kind==='prova'?'Prova':(ob.titolo||'Santa Messa'))+' · '+fLong(ob.data):'';
+  const draw=m=>{const L=presOf(kind,ev);
+    const grp=st=>{const a=L.filter(p=>p.stato===st);if(!a.length)return '<p class="muted" style="font-size:14px;margin:0 0 10px">Nessuno.</p>';
+      return [...SEZ,''].map(v=>{const g=a.filter(p=>v?p.voce===v:!SEZ.includes(p.voce));return g.length?`<div class="pl-g"><b>${v||'Voce non indicata'} · ${g.length}</b><div>${g.sort((x,y)=>x.nome.localeCompare(y.nome,'it')).map(p=>`<span class="pl-n">${esc(p.nome)}${can.progs()?`<button type="button" data-rmpres="${esc(p.id||'')}" title="Togli">×</button>`:''}</span>`).join('')}</div></div>`:'';}).join('');};
+    m.querySelector('#plb').innerHTML=`<h3 class="pl-h">Presenti · ${L.filter(p=>p.stato==='si').length}</h3>${grp('si')}<h3 class="pl-h">Assenti · ${L.filter(p=>p.stato==='no').length}</h3>${grp('no')}`;};
+  openModal(`<h2>Presenze</h2><p class="muted" style="margin:-4px 0 12px">${esc(title)}</p><div id="plb"></div>
+    <p class="muted" style="font-size:13px;margin-top:14px">Chi non ha ancora risposto non compare.${me().nome?` Su questo telefono risulti come <b>${esc(me().nome)}</b> (${esc(me().voce)}). <button type="button" class="lnk" id="chg">Cambia</button>`:''}</p><div class="foot"><button type="button" class="btn" data-close>Chiudi</button></div>`,m=>{
+    draw(m);const c=m.querySelector('#chg');if(c)c.onclick=()=>profiloForm();
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-rmpres]');if(!b)return;api('delPresenza',S.token,b.dataset.rmpres).then(r=>{S.presenze=r.presenze;cacheSave();draw(m);render();}).catch(er=>toast(errMsg(er)));});});
+}
+/* bacheca */
+function avvisiAttivi(){const t=todayStr();return (S.avvisi||[]).filter(a=>!a.scadenza||a.scadenza>=t).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
+function avvisiBox(){const L=avvisiAttivi();if(!L.length&&!can.progs())return '';
+  return `<div class="card avvisi"><div class="av-h"><h3>${ic('M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',16)}Avvisi</h3>${can.progs()?`<button class="btn ghost sm" data-act="avv-new">${ic('plus',14,2.2)}Nuovo avviso</button>`:''}</div>
+    ${L.length?L.map(a=>`<div class="av-i"><div class="av-t">${esc(a.testo)}</div><div class="av-m">${esc(fDay(a.createdAt))}${a.scadenza?' · fino al '+esc(fShort(a.scadenza)):''}${can.progs()?` · <button class="lnk" data-act="avv-edit" data-id="${esc(a.id)}">Modifica</button> <button class="lnk" data-act="avv-del" data-id="${esc(a.id)}">Elimina</button>`:''}</div></div>`).join(''):`<div class="av-i muted" style="font-size:14px">Nessun avviso. Gli avvisi compaiono qui a tutto il coro.</div>`}</div>`;
+}
+function avvisoForm(a){const isNew=!a;a=a||{};
+  openModal(`<h2>${isNew?'Nuovo avviso':'Modifica avviso'}</h2><form id="f"><div class="field"><label>Testo dell'avviso</label><textarea id="tx" required maxlength="1500" placeholder="Es. Domenica portate la cartella rossa">${esc(a.testo||'')}</textarea></div>
+    <div class="field"><label>Visibile fino al (facoltativo)</label><input id="sc" type="date" value="${esc(a.scadenza||'')}"></div>${avvisaBox(isNew)}${foot(isNew?'Pubblica':'Salva')}</form>`,m=>{
+    m.querySelector('#f').onsubmit=e=>{e.preventDefault();const d={testo:m.querySelector('#tx').value.trim(),scadenza:m.querySelector('#sc').value,avvisa:avvisaVal(m)};
+      guard(m,async()=>{const r=await api('saveAvviso',S.token,isNew?null:a.id,d);apply(r);notifToast(isNew?'Avviso pubblicato':'Avviso aggiornato',r.notifResult);});};});
+}
+/* storico */
+function storico(cid){const t=todayStr();const ds=[];S.progs.forEach(p=>{if(p.data&&p.data<t&&(p.scelte||[]).some(x=>x.c===cid))ds.push(p.data);});ds.sort();
+  return {last:ds[ds.length-1]||'',n:ds.length,anno:ds.filter(d=>d.slice(0,4)===t.slice(0,4)).length};}
+function fAgo(d){const days=Math.round((pd(todayStr())-pd(d))/864e5);if(days<=1)return days===1?'ieri':'oggi';if(days<7)return days+' giorni fa';if(days<60){const w=Math.round(days/7);return w===1?'1 settimana fa':w+' settimane fa';}const mo=Math.round(days/30);return mo<12?mo+' mesi fa':'oltre un anno fa';}
+function storicoTxt(cid,short){const h=storico(cid);if(!h.n)return short?'':'Non ancora cantato in una celebrazione registrata';
+  return short?'cantato '+fAgo(h.last):`Ultima volta: ${fLong(h.last)} (${fAgo(h.last)}) · ${h.anno} ${h.anno===1?'volta':'volte'} quest'anno`;}
+/* celebrazioni */
+const CELEB=[['messa','Messa domenicale o festiva',MESSA_DEF],
+  ['matrimonio','Matrimonio',['ingresso','kyrie','gloria','salmo','acclamazione','rito','offertorio','sanctus','agnus','eucarestia','ringraziamento','ave','finale']],
+  ['funerale','Funerale',['ingresso','kyrie','salmo','acclamazione','offertorio','sanctus','agnus','eucarestia','congedo','finale']],
+  ['comunione','Prima comunione',['ingresso','kyrie','gloria','salmo','acclamazione','offertorio','sanctus','agnus','eucarestia','ringraziamento','finale']],
+  ['cresima','Cresima',['ingresso','kyrie','gloria','salmo','acclamazione','spirito','rito','offertorio','sanctus','agnus','eucarestia','finale']],
+  ['battesimo','Battesimo',['ingresso','salmo','acclamazione','rito','ringraziamento','finale']],
+  ['altro','Altra celebrazione',['ingresso','salmo','acclamazione','offertorio','eucarestia','finale']]];
+const TIPO_L=Object.fromEntries(CELEB.map(t=>[t[0],t[1]]));
+function modelliBox(){if(!can.progs())return '';const L=(S.modelli||[]).slice().sort((a,b)=>(a.titolo||'').localeCompare(b.titolo||'','it'));
+  return `<div class="card side-card" style="margin-top:16px"><h3>Modelli di celebrazione</h3>
+    ${L.length?L.map(p=>`<div class="mini"><div class="tx" style="flex:1"><b>${esc(p.titolo||TIPO_L[p.tipo]||'Modello')}</b><div>${esc(TIPO_L[p.tipo]||'')} · ${(p.scelte||[]).length} canti</div></div><div style="display:flex;gap:6px;align-items:center"><button class="lnk" data-act="mod-use" data-id="${esc(p.id)}">Usa</button><button class="lnk" data-act="mod-edit" data-id="${esc(p.id)}">Modifica</button><button class="lnk" data-act="mod-del" data-id="${esc(p.id)}">Elimina</button></div></div>`).join(''):`<div class="mini muted" style="font-size:13.5px">Nessun modello. Quando prepari un programma (per esempio un matrimonio) spunta «Salva anche come modello».</div>`}</div>`;
+}
+
+/* ================= uso senza internet ================= */
+function cacheSave(d){try{if(d)S.lastData=d;if(!S.lastData)return;S.lastData.presenze=S.presenze;localStorage.setItem('coro_data',JSON.stringify({role:S.role,ts:Date.now(),d:S.lastData}));}catch(e){}}
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem('coro_data')||'null');return c&&c.role===S.role?c:null;}catch(e){return null;}}
+const PDFC='coro-pdf';S.offPdf={};
+const pdfKey=d=>new URL('offline-pdf/'+d,location.href).href;
+function refreshOffPdf(){try{if(!window.caches)return;caches.open(PDFC).then(c=>c.keys()).then(ks=>{const o={};ks.forEach(r=>{const m=r.url.match(/offline-pdf\/([^/?#]+)/);if(m)o[decodeURIComponent(m[1])]=1;});S.offPdf=o;if(S.role)render();}).catch(()=>{});}catch(e){}}
+async function pdfBytes(c,noNet){
+  try{if(window.caches){const ca=await caches.open(PDFC);const r=await ca.match(pdfKey(c.d));if(r)return new Uint8Array(await r.arrayBuffer());}}catch(e){}
+  if(noNet)return null;
+  const j=await api('getPdf',S.token,c.d);const bin=Uint8Array.from(atob(j.b64),ch=>ch.charCodeAt(0));
+  try{if(window.caches){const ca=await caches.open(PDFC);await ca.put(pdfKey(c.d),new Response(bin,{headers:{'Content-Type':'application/pdf'}}));S.offPdf[c.d]=1;}}catch(e){}
+  return bin;
+}
+async function scaricaOffline(progId){
+  const p=S.progs.find(x=>x.id===progId);const ids=new Set();
+  if(p)(p.scelte||[]).forEach(x=>x.c&&ids.add(x.c));
+  S.prove.filter(x=>x.data>=todayStr()).sort(cmpP).slice(0,2).forEach(x=>(x.canti||[]).forEach(c=>c&&ids.add(c)));
+  const list=[...ids].map(cantoById).filter(c=>c&&c.d);
+  if(!window.caches){toast('Questo browser non permette di salvare gli spartiti');return;}
+  if(!list.length){toast('Nessuno spartito da scaricare');return;}
+  const dates=[todayStr()];if(p&&p.data)dates.push(p.data);for(const d of dates){try{const r=await api('getLetture',S.token,d);S.letture=S.letture||{};S.letture[d]=r;if(r&&r.ok)localStorage.setItem('coro_lett_'+d,JSON.stringify(r));}catch(e){}}
+  let ok=0,ko=0;for(const c of list){toast(`Scarico gli spartiti… ${ok+ko+1} di ${list.length}`,60000);try{await pdfBytes(c);ok++;}catch(e){ko++;}}
+  ['./','./index.html'].forEach(u=>{try{fetch(u,{cache:'reload'}).catch(()=>{});}catch(e){}});
+  render();toast(ko?`${ok} spartiti salvati, ${ko} non riusciti`:`Fatto: ${ok} spartiti disponibili anche senza internet`,4000);
+}
+function initSW(){try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('OneSignalSDKWorker.js',{scope:siteBase()}).catch(()=>{});}catch(e){}}
+
+/* ================= leggio a schermo intero ================= */
+let pdfjsP=null;
+function loadPdfjs(){if(!pdfjsP)pdfjsP=import(new URL('pdf.min.mjs',location.href).href).then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.mjs',location.href).href;return m;}).catch(e=>{pdfjsP=null;throw e;});return pdfjsP;}
+async function leggio(ids,start){
+  const list=ids.map(cantoById).filter(c=>c&&c.d);if(!list.length){toast('Nessuno spartito da aprire');return;}
+  let si=Math.max(0,Math.min(list.length-1,start||0)),doc=null,pg=1,two=false,tok=0,lock=null,pdfjs=null;
+  const el=document.createElement('div');el.className='lg';el.id='leggio';
+  el.innerHTML=`<div class="lg-bar"><button data-lg="close">✕ Chiudi</button><div class="lg-ti"><b id="lgt"></b><span id="lgp"></span></div>
+    <div class="lg-r">${list.length>1?`<button data-lg="ps" title="Canto precedente">⏮</button><button data-lg="ns" title="Canto successivo">⏭</button>`:''}<button data-lg="two">2 pagine</button><button data-lg="fs">Schermo intero</button></div></div>
+    <div class="lg-v" id="lgv"></div><div class="lg-hint">Tocca a destra per andare avanti e a sinistra per tornare indietro · funziona anche con un pedale Bluetooth</div>`;
+  document.body.appendChild(el);const v=el.querySelector('#lgv');
+  const msg=t=>{v.innerHTML=`<div class="lg-msg">${t}</div>`;};
+  try{if(navigator.wakeLock)lock=await navigator.wakeLock.request('screen');}catch(e){}
+  const pageCanvas=async(n,w,h)=>{const p=await doc.getPage(n);const v0=p.getViewport({scale:1});const sc=Math.min(w/v0.width,h/v0.height);const dpr=Math.min(window.devicePixelRatio||1,2.5);
+    const vp=p.getViewport({scale:sc*dpr});const cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.width=Math.floor(vp.width/dpr)+'px';cv.style.height=Math.floor(vp.height/dpr)+'px';
+    await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;return cv;};
+  const draw=async()=>{if(!doc)return;const my=++tok;const W=v.clientWidth-8,H=v.clientHeight-8;const dbl=two&&pg<doc.numPages;
+    const cs=[await pageCanvas(pg,dbl?W/2:W,H)];if(dbl)cs.push(await pageCanvas(pg+1,W/2,H));if(my!==tok)return;
+    v.innerHTML='';cs.forEach(c=>v.appendChild(c));el.querySelector('#lgp').textContent=`pag. ${pg}${dbl?'–'+(pg+1):''} di ${doc.numPages}`;};
+  const open=async(k,toEnd)=>{si=k;const c=list[si];doc=null;tok++;el.querySelector('#lgt').textContent=c.titolo+(list.length>1?` · ${si+1}/${list.length}`:'');el.querySelector('#lgp').textContent='';msg('Apro lo spartito…');
+    try{if(!pdfjs)pdfjs=await loadPdfjs();}catch(e){msg('Il leggio non riesce a partire. Controlla la connessione e riprova.');return;}
+    let b=null;try{b=await pdfBytes(c,!navigator.onLine);}catch(e){}
+    if(!b){msg(navigator.onLine?'Non riesco ad aprire questo spartito.':'Questo spartito non è stato scaricato: senza internet non si può aprire.');return;}
+    try{doc=await pdfjs.getDocument({data:b}).promise;}catch(e){msg('Questo file non sembra un PDF leggibile.');return;}
+    pg=toEnd?(two?Math.max(1,doc.numPages-1):doc.numPages):1;draw();};
+  const next=()=>{const st=two?2:1;if(doc&&pg+st<=doc.numPages){pg+=st;draw();}else if(si<list.length-1)open(si+1);};
+  const prev=()=>{const st=two?2:1;if(doc&&pg>1){pg=Math.max(1,pg-st);draw();}else if(si>0)open(si-1,true);};
+  const close=()=>{document.removeEventListener('keydown',key,true);window.removeEventListener('resize',draw);try{if(lock)lock.release();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}el.remove();refreshOffPdf();};
+  const key=e=>{const k=e.key;if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();e.stopPropagation();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();prev();}else if(k==='Escape'){e.stopPropagation();close();}};
+  document.addEventListener('keydown',key,true);window.addEventListener('resize',draw);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-lg]');
+    if(b){const a=b.dataset.lg;if(a==='close')close();else if(a==='two'){two=!two;b.classList.toggle('on',two);if(two&&pg%2===0)pg--;draw();}
+      else if(a==='ns'){if(si<list.length-1)open(si+1);}else if(a==='ps'){if(si>0)open(si-1);}
+      else if(a==='fs'){try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();}catch(err){}}return;}
+    if(e.target.closest('.lg-bar'))return;(e.clientX>window.innerWidth/2?next:prev)();});
+  open(si);
+}
+
+/* ================= telecomando della proiezione ================= */
+function remoteForm(){
+  let code='',timer=null,st=null;
+  const stop=()=>{clearInterval(timer);timer=null;};
+  const view=m=>{const box=m.querySelector('#rmb');
+    if(!st){box.innerHTML=`<p class="muted" style="font-size:14px;margin:0 0 10px">Avvia la proiezione sul computer, premi <b>Telecomando</b> nella barra in basso e scrivi qui il codice di 4 cifre che compare.</p>
+      <div class="row2"><div class="field"><label>Codice</label><input id="rcode" inputmode="numeric" maxlength="4" value="${esc(code)}" placeholder="0000" style="font-size:22px;letter-spacing:.3em;text-align:center"></div><div class="field" style="align-self:end"><button type="button" class="btn" id="rgo">Collega</button></div></div><div class="err" id="rerr"></div>`;
+      m.querySelector('#rgo').onclick=()=>{code=m.querySelector('#rcode').value.trim();send(m,null);};return;}
+    if(st.ended){box.innerHTML=`<div class="empty"><b>La proiezione è stata chiusa</b>Riaprila sul computer e ricollegati.</div><button type="button" class="btn ghost" id="rre">Ricollega</button>`;m.querySelector('#rre').onclick=()=>{st=null;view(m);};return;}
+    box.innerHTML=`<div class="rm-st"><div class="rm-song">${esc(st.song||'')}</div><div class="rm-txt">${esc(st.text||'')}</div><div class="rm-n">${st.i!=null?(st.i+1)+' / '+st.n:''}${st.black?' · schermo nero':''}</div></div>
+      <div class="rm-btns"><button type="button" class="rm-b" data-rc="prev">◀<span>Indietro</span></button><button type="button" class="rm-b big" data-rc="next">▶<span>Avanti</span></button></div>
+      ${st.songs&&st.songs.length>1?`<div class="field" style="margin-top:12px"><label>Vai al canto</label><select id="rsong">${st.songs.map(([k,n])=>`<option value="${k}" ${st.curSong===k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`:''}
+      <button type="button" class="btn ghost" data-rc="black" style="width:100%;margin-top:6px">${st.black?'Riaccendi lo schermo':'Schermo nero'}</button>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Collegato al codice ${esc(code)}. I comandi arrivano al computer in un paio di secondi.</p>`;
+    const sg=m.querySelector('#rsong');if(sg)sg.onchange=()=>send(m,'goto',+sg.value);};
+  const send=async(m,cmd,arg)=>{try{st=await api('pjCmd',S.token,code,cmd,arg==null?null:arg);if(!timer)timer=setInterval(()=>{if(!document.getElementById('rmb')){stop();return;}send(m,null);},3000);view(m);}
+    catch(e){if(!st){const er=m.querySelector('#rerr');if(er)er.textContent=errMsg(e);}else toast(errMsg(e));}};
+  openModal(`<h2>Telecomando della proiezione</h2><div id="rmb"></div><div class="foot"><button type="button" class="btn ghost" data-close>Chiudi</button></div>`,m=>{
+    view(m);api('pjLast',S.token).then(c=>{if(c&&!st&&!code){code=c;const i=m.querySelector('#rcode');if(i)i.value=c;}}).catch(()=>{});
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(b&&st)send(m,b.dataset.rc);});
+    const obs=new MutationObserver(()=>{if(!document.getElementById('rmb')){stop();obs.disconnect();}});obs.observe(document.body,{childList:true,subtree:true});});
 }
 
 /* ================= modali ================= */
@@ -1362,14 +1576,16 @@ function logout(){S.role=null;S.token=null;try{localStorage.removeItem('coro_tok
 async function loadAll(){
   if(!S.token)return;
   try{const d=await api('getAll',S.token);S.netErr=false;apply(d);}
-  catch(e){const m=(e&&e.message)||'';if(/AUTH/.test(m))logout();else{S.netErr=true;render();}}
+  catch(e){const m=(e&&e.message)||'';if(/AUTH/.test(m))logout();else{S.netErr=true;const c=!S.loaded.canti||S.offline?cacheLoad():null;if(c){S.offline=c.ts;apply(Object.assign({},c.d,{__cached:true}));S.netErr=true;}render();}}
 }
 
 /* ---------- programma ---------- */
 function progForm(p,dup,prefill){
-  const isNew=!p||dup;
-  const base=prefill?JSON.parse(JSON.stringify(prefill)):p?JSON.parse(JSON.stringify(p)):{data:nextSunday(),titolo:'',tempo:'ordinario',ora:'',luogo:'',note:'',scelte:MESSA_DEF.map(m=>({m,c:''}))};
+  const isNew=!p||dup;const isMod=!!(p&&p.modello&&!dup);
+  const base=prefill?JSON.parse(JSON.stringify(prefill)):p?JSON.parse(JSON.stringify(p)):{data:nextSunday(),titolo:'',tempo:'ordinario',tipo:'messa',ora:'',luogo:'',note:'',scelte:MESSA_DEF.map(m=>({m,c:''}))};
   if(dup){base.data=nextSunday();delete base.id;}
+  if(base.modello&&!isMod){delete base.modello;delete base.id;base.data=nextSunday();}
+  base.tipo=base.tipo||'messa';
   // group scelte by momento preserving order
   let order=[],picks={};
   (base.scelte||[]).forEach(x=>{if(!picks[x.m]){picks[x.m]=[];order.push(x.m);}picks[x.m].push(x.c||'');});
@@ -1380,16 +1596,24 @@ function progForm(p,dup,prefill){
     const avail=MOMENTI.filter(([k])=>!order.includes(k)&&k!=='altro');
     m.querySelector('#addm').innerHTML=`<option value="">+ Aggiungi un momento…</option>`+avail.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
   };
-  openModal(`<h2>${isNew?'Nuovo programma':'Modifica programma'}</h2><form id="f">
-    <div class="row3"><div class="field"><label>Data</label><input id="data" type="date" required value="${esc(base.data)}"></div>
+  const mods=(S.modelli||[]);
+  openModal(`<h2>${isMod?'Modifica modello':isNew?'Nuovo programma':'Modifica programma'}</h2><form id="f">
+    ${isNew&&!prefill&&mods.length?`<div class="field"><label>Parti da un modello (facoltativo)</label><select id="mod"><option value="">— nessun modello —</option>${mods.map(x=>`<option value="${esc(x.id)}">${esc((x.titolo||TIPO_L[x.tipo]||'Modello')+' · '+(TIPO_L[x.tipo]||''))}</option>`).join('')}</select></div>`:''}
+    <div class="field"><label>Tipo di celebrazione</label><select id="tipo">${CELEB.map(([k,l])=>`<option value="${k}" ${base.tipo===k?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="row3"><div class="field" ${isMod?'style="display:none"':''}><label>Data</label><input id="data" type="date" ${isMod?'':'required'} value="${esc(base.data||'')}"></div>
     <div class="field"><label>Ora</label><input id="ora" type="time" value="${esc(base.ora)}"></div>
     <div class="field"><label>Tempo liturgico</label><select id="tempo">${TEMPI.map(([k,l])=>`<option value="${k}" ${base.tempo===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
     <div class="row2"><div class="field"><label>Celebrazione</label><input id="titolo" maxlength="140" value="${esc(base.titolo)}" placeholder="Es. I Domenica di Avvento"></div>
     <div class="field"><label>Luogo (facoltativo)</label><input id="luogo" maxlength="120" value="${esc(base.luogo)}"></div></div>
     <div class="field"><label style="display:flex;justify-content:space-between;align-items:center">Canti per momento della Messa<button type="button" class="btn ghost sm" id="auto">${ic('M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8L4 8.8h6.1z',14)}Proponi canti</button></label><div class="status" id="autost"></div><div id="moms"></div><select id="addm" style="border:1px dashed var(--line);border-radius:10px;padding:9px 10px;background:#fff"></select></div>
     <div class="field"><label>Note per il coro (facoltative)</label><textarea id="note" maxlength="1500">${esc(base.note)}</textarea></div>
-    ${avvisaBox(isNew)}${foot('Salva programma')}</form>`,m=>{
+    ${isMod?'':`<label class="chk"><input type="checkbox" id="asmod"> Salva anche come modello riutilizzabile (per matrimoni, funerali…)</label>`}
+    ${isMod?'':avvisaBox(isNew)}${foot(isMod?'Salva modello':'Salva programma')}</form>`,m=>{
     draw(m);
+    const reMom=list=>{const keep=order.filter(k=>picks[k].some(Boolean)&&!list.includes(k));const nord=list.concat(keep).sort((a,b)=>MOMENTI.findIndex(x=>x[0]===a)-MOMENTI.findIndex(x=>x[0]===b));const np={};nord.forEach(k=>np[k]=picks[k]||['']);order=nord;picks=np;};
+    m.querySelector('#tipo').onchange=e=>{const t=CELEB.find(x=>x[0]===e.target.value);if(t){reMom(t[2]);draw(m);}};
+    const ms=m.querySelector('#mod');if(ms)ms.onchange=()=>{const x=mods.find(y=>y.id===ms.value);if(!x)return;order=[];picks={};(x.scelte||[]).forEach(z=>{if(!picks[z.m]){picks[z.m]=[];order.push(z.m);}picks[z.m].push(z.c||'');});
+      m.querySelector('#tipo').value=x.tipo||'messa';['titolo','luogo','ora','note'].forEach(f=>{if(x[f]&&m.querySelector('#'+f))m.querySelector('#'+f).value=x[f];});draw(m);};
     m.querySelector('#data').addEventListener('change',()=>{const t=tempoDi(m.querySelector('#data').value);const sel=m.querySelector('#tempo');sel.value=t.mariano&&t.tempo==='ordinario'?'mariano':t.tempo;draw(m);});
     m.querySelector('#auto').onclick=async()=>{const b=m.querySelector('#auto'),stt=m.querySelector('#autost');b.disabled=true;stt.textContent='Leggo le letture e preparo la proposta…';
       try{const date=m.querySelector('#data').value||nextSunday();const info=tempoDi(date);const tsel=m.querySelector('#tempo').value;if(tsel==='mariano')info.mariano=true;else info.tempo=tsel;
@@ -1411,8 +1635,12 @@ function progForm(p,dup,prefill){
       order.splice(idx,0,k);picks[k]=[''];draw(m);};
     m.querySelector('#f').onsubmit=e=>{e.preventDefault();const g=id=>m.querySelector('#'+id).value.trim();
       const scelte=[];order.forEach(k=>picks[k].forEach(c=>{if(c)scelte.push({m:k,c});}));
-      const d={data:g('data'),ora:g('ora'),tempo:g('tempo'),titolo:g('titolo'),luogo:g('luogo'),note:g('note'),scelte,updatedAt:Date.now(),avvisa:avvisaVal(m)};
-      guard(m,async()=>{const r=await api('saveProg',S.token,isNew?null:p.id,d);S.selProg=r.savedId;apply(r);notifToast('Programma salvato',r.notifResult);});};
+      const d={data:isMod?'':g('data'),ora:g('ora'),tempo:g('tempo'),tipo:g('tipo'),titolo:g('titolo'),luogo:g('luogo'),note:g('note'),scelte,updatedAt:Date.now(),avvisa:isMod?false:avvisaVal(m)};
+      if(isMod)d.modello=true;const asm=m.querySelector('#asmod');const alsoMod=asm&&asm.checked;
+      guard(m,async()=>{const r=await api('saveProg',S.token,isNew?null:p.id,d);
+        if(isMod){apply(r);toast('Modello salvato');return;}
+        S.selProg=r.savedId;let r2=r;if(alsoMod){const md=Object.assign({},d,{data:'',modello:true,avvisa:false});r2=await api('saveProg',S.token,null,md);r2.notifResult=r.notifResult;}
+        apply(r2);notifToast(alsoMod?'Programma e modello salvati':'Programma salvato',r.notifResult);});};
   },true);
 }
 
@@ -1556,6 +1784,19 @@ $app.addEventListener('click',e=>{
     case 'testo':testoView(+el.dataset.tx);break;
     case 'proj-tx':{const t=S.testi[+el.dataset.tx];if(t){const c=cantoFor(t);project([{t,lab:c?(MOM_L[c.momento]||''):''}]);}break;}
     case 'proj-prog':projectProg(id);break;
+    case 'profilo':profiloForm();break;
+    case 'pres':setPres(el.dataset.kind,id,el.dataset.st);break;
+    case 'pres-list':presList(el.dataset.kind,id);break;
+    case 'avv-new':avvisoForm();break;
+    case 'avv-edit':avvisoForm(find(S.avvisi||[]));break;
+    case 'avv-del':confirmBox('Eliminare l\'avviso?','L\'avviso sparirà per tutti.','Elimina',async()=>apply(await api('delAvviso',S.token,id)));break;
+    case 'mod-use':{const x=find(S.modelli||[]);if(x)progForm(null,false,Object.assign({},x,{data:nextSunday()}));break;}
+    case 'mod-edit':progForm(find(S.modelli||[]));break;
+    case 'mod-del':{const x=find(S.modelli||[]);confirmBox('Eliminare il modello?',`Il modello «${x&&x.titolo||'senza titolo'}» verrà eliminato. I programmi già fatti restano.`,'Elimina',async()=>apply(await api('delProg',S.token,id)));break;}
+    case 'leggio':{const seq=el.dataset.seq?el.dataset.seq.split(','):[id];leggio(seq,Math.max(0,seq.indexOf(id)));break;}
+    case 'leggio-prog':{const p=find(S.progs);if(p)leggio((p.scelte||[]).map(x=>x.c),0);break;}
+    case 'offline':scaricaOffline(id);break;
+    case 'remote':remoteForm();break;
     case 'tx-sync':if(!S.txSync){S.txSync=true;render();api('syncTesti',S.token).then(d=>{S.txSync=false;apply(d);const r=d.syncTesti||{};toast(r.busy?'Lettura già in corso, riprova tra poco':r.letti?`${r.letti} ${r.letti===1?'testo letto':'testi letti'}${r.restanti?' · altri '+r.restanti+' tra poco':''}`:'Nessun testo nuovo o modificato');}).catch(e=>{S.txSync=false;render();toast(errMsg(e));});}break;
     case 'foglio':foglioForm(id);break;
     case 'libretto':if(!S.testi.length)toast('Nessun testo caricato');else librettoForm(id||null);break;
@@ -1588,8 +1829,11 @@ $app.addEventListener('click',e=>{
 });
 
 /* ================= dati ================= */
-render();
-api('publicInfo').then(p=>{S.pub=p;initPush();render();}).catch(()=>{S.netErr=true;render();});
+if(me().voce)S.voce=me().voce;
+try{const pp=JSON.parse(localStorage.getItem('coro_pub')||'null');if(pp)S.pub=pp;}catch(e){}
+render();initSW();refreshOffPdf();
+api('publicInfo').then(p=>{S.pub=p;try{localStorage.setItem('coro_pub',JSON.stringify(p));}catch(e){}initPush();render();}).catch(()=>{S.netErr=true;render();});
+window.addEventListener('online',()=>{if(S.token)loadAll();});
 if(S.token)loadAll();
 loadTesti();
 setInterval(()=>{if(S.token&&document.visibilityState==='visible'&&!busy&&$modal.classList.contains('hidden'))loadAll();},120000);
