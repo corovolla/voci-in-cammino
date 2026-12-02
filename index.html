@@ -1181,6 +1181,7 @@ function project(items){
     else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();go(-1);}
     else if(k==='b'||k==='B'||k==='.'){e.preventDefault();el.classList.toggle('black');}
     else if(k==='Home'){i=0;show();}else if(k==='End'){i=sl.length-1;show();}
+    else if(k==='F5'||k==='BrowserRefresh'){e.preventDefault();e.stopPropagation();}
     else if(k==='Escape'){e.stopPropagation();exit();}};
   document.addEventListener('keydown',key,true);window.addEventListener('resize',show);
   el.addEventListener('mousemove',ui);
@@ -1559,7 +1560,7 @@ async function leggio(ids,start){
   const prev=()=>{const st=two?2:1;if(doc&&pg>1){pg=Math.max(1,pg-st);draw();}else if(si>0)open(si-1,true);};
   const close=()=>{document.removeEventListener('keydown',key,true);window.removeEventListener('resize',draw);try{if(lock)lock.release();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}el.remove();refreshOffPdf();};
   const key=e=>{const k=e.key;if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();e.stopPropagation();next();}
-    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();prev();}else if(k==='Escape'){e.stopPropagation();close();}};
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();prev();}else if(k==='F5'||k==='BrowserRefresh'){e.preventDefault();e.stopPropagation();}else if(k==='b'||k==='B'||k==='.'){e.preventDefault();}else if(k==='Escape'){e.stopPropagation();close();}};
   document.addEventListener('keydown',key,true);window.addEventListener('resize',draw);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-lg]');
     if(b){const a=b.dataset.lg;if(a==='close')close();else if(a==='two'){two=!two;b.classList.toggle('on',two);if(two&&pg%2===0)pg--;draw();}
