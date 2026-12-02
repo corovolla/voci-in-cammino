@@ -367,7 +367,7 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .fg-sheet{background:#fff;color:#1a1e29;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:Georgia,"Times New Roman",serif;box-sizing:border-box}
 .fg-sheet.a4{width:210mm;min-height:297mm;padding:12mm 13mm;font-size:11pt}
 .fg-sheet.a5{width:148mm;min-height:210mm;padding:9mm;font-size:9.5pt}
-@media (max-width:820px){.fg-sheet.a4,.fg-sheet.a5{width:100%;min-height:0;padding:16px}}
+
 .fg-head{text-align:center;margin-bottom:1.1em}
 .fg-par{font-size:.85em;letter-spacing:.14em;text-transform:uppercase;color:#6a6f7d}
 .fg-coro{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.7em;font-weight:700;color:#13203a;line-height:1.15;margin:.15em 0 .3em}
@@ -463,6 +463,24 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
   .login-main{padding:30px 20px 40px}
   .row2,.row3{grid-template-columns:1fr}
 }
+/* ===== comandi sempre raggiungibili sul telefono ===== */
+.libv{padding-top:env(safe-area-inset-top)}
+.lib-bar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+@media (max-width:820px){
+  .lib-bar{position:fixed;top:auto;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25);justify-content:center}
+  .lib-bar>div:first-child{width:100%;text-align:center;font-size:13px}
+  .lib-bar>div:last-child{width:100%;display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+  .lib-bar .btn{justify-content:center;padding:12px;font-size:15px}
+  .lib-pages{padding:14px 10px 150px}
+  .fg-warn{font-size:13px}
+}
+.lg-bar{padding-top:calc(8px + env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+.lg-hint{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.pj-bar{bottom:calc(16px + env(safe-area-inset-bottom))}
+.modal{padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.sheet{max-height:calc(100vh - 32px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+@media (max-width:600px){.sheet{padding:20px 18px}.sheet .foot{position:sticky;bottom:-20px;background:var(--paper);margin:10px -18px -20px;padding:10px 18px calc(12px);border-top:1px solid var(--line-2);z-index:2}}
+@media print{.fg-sheet,.lib-page{zoom:1!important}.libv{padding:0!important}}
 </style>
 </head>
 <body>
@@ -1224,10 +1242,14 @@ async function buildLibretto(items,o){
     @media print{html,body{background:#fff!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar{display:none!important}.lib-pages{padding:0!important;gap:0!important;display:block!important}.lib-page{box-shadow:none!important;margin:0!important;break-after:page;page-break-after:always}.lib-page:last-child{break-after:auto;page-break-after:auto}}`;
   const v=document.createElement('div');v.id='libv';v.className='libv';
   v.innerHTML=`<div class="lib-bar"><div><b>${esc(o.tit)}</b> <span style="color:#c9cdd8;font-size:13px">· ${all.length} pagine · formato ${esc(o.fmt)} · ${items.length} canti</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div><div class="lib-pages">${all.join('')}</div>`;
-  document.body.appendChild(v);
+  document.body.appendChild(v);fitViewer();
   v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
 }
 
+/* adatta l'anteprima di foglio e libretto alla larghezza dello schermo (sul telefono) */
+function fitViewer(){const v=document.getElementById('libv');if(!v)return;const W=v.clientWidth-20;
+  v.querySelectorAll('.fg-sheet,.lib-page').forEach(p=>{p.style.zoom='';const w=p.offsetWidth;if(w>W)p.style.zoom=(W/w).toFixed(4);});}
+window.addEventListener('resize',()=>{clearTimeout(window.__fitT);window.__fitT=setTimeout(fitViewer,120);});
 /* ---- foglio dei canti domenicali ---- */
 function foglioForm(progId){
   const p=S.progs.find(x=>x.id===progId);if(!p)return;
@@ -1288,7 +1310,7 @@ async function buildFoglio(p,o){
   v.innerHTML=`<div class="lib-bar"><div><b>Foglio dei canti</b> <span style="color:#c9cdd8;font-size:13px">· ${esc(o.fmt)} · ${songs.length} canti${miss.length?` · ${miss.length} senza testo`:''}</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div>
     ${miss.length?`<div class="fg-warn">Senza testo: ${miss.map(esc).join(', ')}. Per aggiungerlo, carica nella cartella «Testi e accordi» un documento con lo stesso nome dello spartito.</div>`:''}
     <div class="lib-pages"><div class="fg-sheet ${A4?'a4':'a5'}" style="font-size:${pt}pt"><table class="fg-pt"><thead><tr><td><div class="fg-sp"></div></td></tr></thead><tfoot><tr><td><div class="fg-sp"></div></td></tr></tfoot><tbody><tr><td>${head}<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>${foot}</td></tr></tbody></table></div></div>`;
-  document.body.appendChild(v);
+  document.body.appendChild(v);fitViewer();
   v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
 }
 
