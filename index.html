@@ -466,6 +466,34 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
   .login-main{padding:30px 20px 40px}
   .row2,.row3{grid-template-columns:1fr}
 }
+/* ===== area riservata ===== */
+.only-m{display:none}@media (max-width:900px){.only-m{display:inline-flex}}
+.nbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font:700 11px var(--sans);margin-left:6px}
+.bottomnav .nbadge{position:absolute;top:4px;margin-left:16px}.bottomnav button{position:relative}
+.bz{padding:14px 16px;margin-bottom:12px;border-left:4px solid var(--gold)}
+.bz.pub{border-left-color:var(--ok)}.bz.sca{border-left-color:var(--line);opacity:.75}
+.bz-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bz-k{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-2)}
+.bz-t{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.2;color:var(--navy)}
+.bz-d{font-size:13.5px;color:var(--muted)}
+.bz-st{flex:none;font:600 12px var(--sans);padding:4px 10px;border-radius:999px;background:var(--ivory);border:1px solid var(--line)}
+.bz.pub .bz-st{background:var(--ok);color:#fff;border-color:var(--ok)}
+.bz-l{list-style:none;padding:0;margin:10px 0;font-size:14.5px}.bz-l li{padding:4px 0;border-top:1px solid var(--line-2)}.bz-l li:first-child{border-top:0}
+.bz-l li span{display:inline-block;min-width:150px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-2);margin-right:8px}
+.bz-n{background:var(--ivory);border-radius:10px;padding:8px 12px;font-size:14px;white-space:pre-wrap;margin:6px 0}
+.bz-m{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.bz-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chat{display:flex;flex-direction:column;height:min(72vh,640px)}
+.ch-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line-2)}.ch-head h3{margin:0;font:600 15px var(--sans);color:var(--navy)}
+.ch-list{flex:1;overflow-y:auto;padding:10px 12px;background:var(--ivory)}
+.ch-day{text-align:center;font-size:11.5px;color:var(--muted);margin:10px 0 6px}
+.ch-m{display:flex;margin:4px 0}.ch-m.me{justify-content:flex-end}
+.ch-b{max-width:82%;background:var(--paper);border:1px solid var(--line-2);border-radius:14px 14px 14px 4px;padding:7px 11px}
+.ch-m.me .ch-b{background:var(--navy);color:#fff;border-color:var(--navy);border-radius:14px 14px 4px 14px}
+.ch-a{font-size:11.5px;font-weight:600;color:var(--gold-2)}.ch-m.me .ch-a{color:var(--gold)}
+.ch-t{white-space:pre-wrap;font-size:15px;line-height:1.4;word-break:break-word}
+.ch-time{font-size:11px;opacity:.7;margin-top:2px;text-align:right}.ch-m.me .ch-time .lnk{color:#fff}
+.ch-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line-2)}.ch-form textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:15px var(--sans);min-height:42px}
 /* ===== comandi sempre raggiungibili sul telefono ===== */
 .libv{padding-top:env(safe-area-inset-top)}
 .lib-bar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -581,7 +609,7 @@ async function api(fn,...args){
   if(!j||!j.ok)throw new Error((j&&j.error)||'Errore del server');
   return j.data;
 }
-function apply(d){if(!d)return;S.config=d.config;S.pwSet=d.pwSet||{};S.canti=d.canti||[];S.appts=d.appuntamenti||[];S.progs=(d.programmi||[]).filter(p=>!p.modello);S.modelli=(d.programmi||[]).filter(p=>p.modello);S.presenze=d.presenze||[];S.avvisi=d.avvisi||[];S.audios=d.audio||[];S.links=d.links||[];S.prove=d.prove||[];S.notif=d.notif||{};S.testiDrive=d.testi||[];S.testiInfo=d.testiInfo||{};mergeTesti();S.catMeta={syncAt:d.syncAt};computeNews();Object.keys(S.loaded).forEach(k=>S.loaded[k]=true);S.lastLoad=Date.now();if(!d.__cached){S.offline=false;cacheSave(d);}render();}
+function apply(d){if(!d)return;S.config=d.config;S.pwSet=d.pwSet||{};S.canti=d.canti||[];S.appts=d.appuntamenti||[];S.progs=(d.programmi||[]).filter(p=>!p.modello);S.modelli=(d.programmi||[]).filter(p=>p.modello);S.presenze=d.presenze||[];S.avvisi=d.avvisi||[];S.bozze=d.bozze||[];S.chat=d.chat||[];S.audios=d.audio||[];S.links=d.links||[];S.prove=d.prove||[];S.notif=d.notif||{};S.testiDrive=d.testi||[];S.testiInfo=d.testiInfo||{};mergeTesti();S.catMeta={syncAt:d.syncAt};computeNews();Object.keys(S.loaded).forEach(k=>S.loaded[k]=true);S.lastLoad=Date.now();if(!d.__cached){S.offline=false;cacheSave(d);}render();}
 const audioSrc=a=>a&&a.fileId?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(a.fileId):'';
 const audioView=a=>a&&a.fileId?'https://drive.google.com/file/d/'+encodeURIComponent(a.fileId)+'/view':'#';
 const tl=t=>t?`<span class="tl ${esc(t)}"><i></i>${esc(TEM_L[t]||t)}</span>`:'';
@@ -622,8 +650,9 @@ function newsBar(){
 /* ================= render ================= */
 function render(){
   const keep={};document.querySelectorAll('#app audio[data-key]').forEach(a=>keep[a.dataset.key]=a);
-  const y=window.scrollY;
+  const y=window.scrollY;const chtEl=document.getElementById('cht');const chtV=chtEl?chtEl.value:'';const chtF=chtEl&&document.activeElement===chtEl;
   $app.innerHTML=S.role?viewShell():viewLogin();
+  if(chtV||chtF){const n=document.getElementById('cht');if(n){n.value=chtV;if(chtF)n.focus();}}
   document.querySelectorAll('#app audio[data-key]').forEach(a=>{const o=keep[a.dataset.key];if(o&&o.src===a.src)a.replaceWith(o);});
   if(document.getElementById('canti-list'))renderCanti();
   window.scrollTo(0,y);
@@ -650,6 +679,7 @@ function viewLogin(){
 
 function tabs(){
   const t=[['domenica','Domenica','home'],['prove','Prove','M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'],['calendario','Calendario','cal'],['repertorio','Repertorio','book'],['audio','Audio','wave']];
+  if(can3.proj())t.push(['staff','Staff','M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z']);
   if(can.settings())t.push(['impostazioni','Impostazioni','gear']);
   return t;
 }
@@ -662,18 +692,19 @@ function viewShell(){
   else if(S.tab==='calendario')body=viewCalendario();
   else if(S.tab==='repertorio')body=viewRepertorio();
   else if(S.tab==='audio')body=viewAudio();
+  else if(S.tab==='staff')body=viewStaff();
   else body=viewSettings();
   const ro='';const slow=S.offline?`<div class="warn">Sei senza internet: stai vedendo i dati salvati il ${esc(fWhen(S.offline))}. Gli spartiti scaricati si aprono con il pulsante Leggio.</div>`:S.netErr&&S.loaded.canti?`<div class="warn">Connessione assente: i dati potrebbero non essere aggiornati.</div>`:'';
   return `
   <aside class="side">
     <div class="brand"><div class="eyebrow">${esc(cfg('parrocchia'))}</div><div class="name">${nomeHtml()}</div><div class="dir">${esc(cfg('sottotitolo'))}</div></div>
-    <nav class="nav">${T.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${ic(i,18)}${l}</button>`).join('')}</nav>
+    <nav class="nav">${T.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${ic(i,18)}${l}${k==='staff'&&staffUnread()?`<span class="nbadge">${staffUnread()>9?'9+':staffUnread()}</span>`:''}</button>`).join('')}</nav>
     <div class="me"><div class="who">Accesso<b>${r.label}</b></div><button data-act="logout">Esci</button></div>
   </aside>
   <div class="main">
     <div class="topbar"><div class="t"><div class="eyebrow">${esc(cfg('parrocchia'))}</div><b>${esc(nome())}</b></div><button data-act="logout">${r.label} · Esci</button></div>
     <div class="content">${ro}${slow}${notifBar()}${newsBar()}${body}</div>
-    <nav class="bottomnav">${T.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${ic(i,20)}${l==='Impostazioni'?'Impost.':l}</button>`).join('')}</nav>
+    <nav class="bottomnav">${T.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-tab="${k}">${ic(i,20)}${l==='Impostazioni'?'Impost.':l}${k==='staff'&&staffUnread()?`<span class="nbadge">${staffUnread()>9?'9+':staffUnread()}</span>`:''}</button>`).join('')}</nav>
   </div>`;
 }
 
@@ -841,11 +872,11 @@ function wirePicker(box,getTempo,setPick){
     if(q.value.trim()){const opts=[...s.options].filter(o=>o.value);if(opts.length===1&&!s.value){s.value=opts[0].value;s.dispatchEvent(new Event('change',{bubbles:true}));}}});
   box.addEventListener('change',e=>{const s=e.target.closest('select[data-k]');if(!s)return;const row=s.closest('.pk');setPick(row.dataset.k,+row.dataset.i,s.value);row.querySelector('.pk-th').innerHTML=thumbHtml(s.value);});
 }
-function provaForm(p){
-  const isNew=!p;const base=p?JSON.parse(JSON.stringify(p)):{data:todayStr(),ora:'',oraFine:'',luogo:'',titolo:'',note:'',canti:['']};
+function provaForm(p,bz){
+  const isNew=!p||!!(bz&&!bz.id);const base=p?JSON.parse(JSON.stringify(p)):{data:todayStr(),ora:'',oraFine:'',luogo:'',titolo:'',note:'',canti:['']};
   let picks=(base.canti&&base.canti.length?base.canti:['']).slice();
   const draw=m=>{m.querySelector('#pc').innerHTML=picks.map((c,i)=>pickRow('_all',i,c,'',picks.length>1)).join('');};
-  openModal(`<h2>${isNew?'Nuova prova':'Modifica prova'}</h2><form id="f">
+  openModal(`<h2>${bz?(bz.id?'Modifica proposta di prova':'Proposta di prova'):isNew?'Nuova prova':'Modifica prova'}</h2>${bz?`<p class="muted" style="margin:-6px 0 12px;font-size:14px">La proposta resta nell'area riservata: i coristi la vedranno solo quando verrà pubblicata.</p>`:''}<form id="f">
     <div class="row3"><div class="field"><label>Data</label><input id="data" type="date" required value="${esc(base.data)}"></div>
     <div class="field"><label>Ora inizio</label><input id="ora" type="time" value="${esc(base.ora)}"></div>
     <div class="field"><label>Ora fine</label><input id="oraFine" type="time" value="${esc(base.oraFine)}"></div></div>
@@ -853,13 +884,14 @@ function provaForm(p){
     <div class="field"><label>Luogo</label><input id="luogo" maxlength="120" value="${esc(base.luogo)}"></div></div>
     <div class="field"><label>Canti da provare</label><div class="pm" style="padding:10px"><div id="pc"></div><button type="button" class="btn ghost sm" id="addc" style="margin-top:6px">${ic('plus',14,2.2)}Aggiungi canto</button></div></div>
     <div class="field"><label>Note per il coro</label><textarea id="note" maxlength="1500">${esc(base.note)}</textarea></div>
-    ${avvisaBox(isNew)}${foot('Salva prova')}</form>`,m=>{
+    ${bz?`<div class="field"><label>Nota per ${S.role==='segreteria'?'il direttore':'la segreteria'} (facoltativa)</label><textarea id="bznota" maxlength="2000">${esc(bz.nota||'')}</textarea></div>`:avvisaBox(isNew)}${foot(bz?'Salva proposta':'Salva prova')}</form>`,m=>{
     draw(m);
     wirePicker(m.querySelector('#pc'),()=>'',(k,i,v)=>{picks[i]=v;});
     m.querySelector('#pc').addEventListener('click',e=>{const b=e.target.closest('button[data-rmc]');if(!b)return;picks.splice(+b.dataset.i,1);draw(m);});
     m.querySelector('#addc').onclick=()=>{picks.push('');draw(m);const qs=m.querySelectorAll('.pq');if(qs.length)qs[qs.length-1].focus();};
     m.querySelector('#f').onsubmit=e=>{e.preventDefault();const g=id=>m.querySelector('#'+id).value.trim();
-      const d={data:g('data'),ora:g('ora'),oraFine:g('oraFine'),titolo:g('titolo'),luogo:g('luogo'),note:g('note'),canti:picks.filter(Boolean),avvisa:avvisaVal(m)};
+      const d={data:g('data'),ora:g('ora'),oraFine:g('oraFine'),titolo:g('titolo'),luogo:g('luogo'),note:g('note'),canti:picks.filter(Boolean),avvisa:bz?false:avvisaVal(m)};
+      if(bz){delete d.avvisa;guard(m,async()=>{const r=await api('saveBozza',S.token,bz.id||null,{tipo:'prova',dati:d,nota:m.querySelector('#bznota').value.trim()});apply(r);toast(bz.id?'Proposta aggiornata':'Proposta salvata: la trovi in Staff');});return;}
       guard(m,async()=>{const r=await api('saveProva',S.token,isNew?null:p.id,d);apply(r);notifToast('Prova salvata',r.notifResult);});};
   },true);
 }
@@ -875,6 +907,7 @@ function initPush(){
   OneSignalDeferred.push(async function(OS){
     try{await OS.init({appId:id,serviceWorkerPath:base.replace(/^\//,'')+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base},allowLocalhostAsSecureOrigin:true});
       S.os=OS;S.pushOn=!!(OS.User&&OS.User.PushSubscription&&OS.User.PushSubscription.optedIn);
+      try{if(S.role&&OS.User&&OS.User.addTag)OS.User.addTag('ruolo',S.role);}catch(er){}
       OS.User.PushSubscription.addEventListener('change',ev=>{S.pushOn=!!(ev.current&&ev.current.optedIn);render();});render();}
     catch(e){S.pushErr=true;render();}
   });
@@ -1614,6 +1647,63 @@ function remoteForm(){
     const obs=new MutationObserver(()=>{if(!document.getElementById('rmb')){stop();obs.disconnect();}});obs.observe(document.body,{childList:true,subtree:true});});
 }
 
+/* ================= area riservata: proposte e chat ================= */
+const staffSeenKey=k=>'coro_seen_'+k+'_'+S.role;
+function staffSeen(k){try{return +localStorage.getItem(staffSeenKey(k))||0;}catch(e){return 0;}}
+function staffMark(k){try{localStorage.setItem(staffSeenKey(k),String(Date.now()));}catch(e){}}
+function staffUnread(){if(!can3.proj())return 0;const sb=staffSeen('bozze'),sc=staffSeen('chat');
+  return (S.bozze||[]).filter(b=>b.modificataDa&&b.modificataDa!==S.role&&(b.updatedAt||b.createdAt||0)>sb).length+(S.chat||[]).filter(m=>m.autore!==S.role&&m.ts>sc).length;}
+const BZ_ST={attesa:['In attesa','att'],pubblicata:['Pubblicata','pub'],scartata:['Scartata','sca']};
+const ROLE_L={direttore:'Direttore',segreteria:'Segreteria'};
+function bozzaCard(b){const d=b.dati||{};const st=BZ_ST[b.stato]||BZ_ST.attesa;
+  const songs=b.tipo==='prova'?(d.canti||[]).map(c=>{const k=cantoById(c);return `<li>${esc(k?k.titolo:'Canto non più in repertorio')}</li>`;}).join('')
+    :(d.scelte||[]).filter(x=>x.c).map(x=>{const k=cantoById(x.c);return `<li><span>${esc(MOM_L[x.m]||x.m)}</span>${esc(k?k.titolo:'Canto non più in repertorio')}</li>`;}).join('');
+  const title=b.tipo==='prova'?(d.titolo||'Prova del coro'):(d.titolo||'Santa Messa');
+  return `<div class="card bz ${st[1]}"><div class="bz-h"><div><div class="bz-k">${b.tipo==='prova'?'Proposta di prova':'Proposta di celebrazione'}${b.tipo!=='prova'&&d.tipo&&d.tipo!=='messa'?' · '+esc(TIPO_L[d.tipo]||''):''}</div>
+      <div class="bz-t">${esc(title)}</div><div class="bz-d">${esc(fLong(d.data||''))}${d.ora?' · ore '+esc(d.ora):''}${d.oraFine?'–'+esc(d.oraFine):''}${d.luogo?' · '+esc(d.luogo):''}</div></div><span class="bz-st">${st[0]}</span></div>
+    ${songs?`<ul class="bz-l">${songs}</ul>`:'<p class="muted" style="font-size:13.5px;margin:6px 0">Nessun canto scelto.</p>'}
+    ${b.nota?`<div class="bz-n"><b>Nota:</b> ${esc(b.nota)}</div>`:''}
+    <div class="bz-m">Proposta da ${esc(ROLE_L[b.autore]||b.autore||'')} · ${esc(fWhen(b.createdAt||b.updatedAt))}${b.modificataDa&&b.modificataDa!==b.autore?` · modificata da ${esc(ROLE_L[b.modificataDa]||'')}`:''}${b.stato==='pubblicata'&&b.pubAt?` · pubblicata il ${esc(fWhen(b.pubAt))}${b.pubDa?' da '+esc(ROLE_L[b.pubDa]||''):''}`:''}</div>
+    <div class="bz-a"><button class="btn gold sm" data-act="bz-pub" data-id="${esc(b.id)}">${b.stato==='pubblicata'?'Ripubblica le modifiche':'Pubblica per i coristi'}</button>
+      <button class="btn ghost sm" data-act="bz-edit" data-id="${esc(b.id)}">Modifica</button>
+      ${b.stato==='scartata'?`<button class="btn ghost sm" data-act="bz-st" data-st="attesa" data-id="${esc(b.id)}">Riprendi</button>`:b.stato==='attesa'?`<button class="btn ghost sm" data-act="bz-st" data-st="scartata" data-id="${esc(b.id)}">Scarta</button>`:''}
+      <button class="lnk" data-act="bz-del" data-id="${esc(b.id)}">Elimina</button></div></div>`;
+}
+function chatHtml(){const L=S.chat||[];let lastDay='';
+  return L.length?L.map(m=>{const day=new Date(m.ts).toDateString();const sep=day!==lastDay?`<div class="ch-day">${esc(fDay(m.ts))}</div>`:'';lastDay=day;const mine=m.autore===S.role;
+    return sep+`<div class="ch-m ${mine?'me':''}"><div class="ch-b"><div class="ch-a">${esc(ROLE_L[m.autore]||m.autore)}${m.nome?' · '+esc(m.nome):''}</div><div class="ch-t">${esc(m.testo)}</div><div class="ch-time">${new Date(m.ts).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}${mine||S.role==='direttore'?` · <button class="lnk" data-act="ch-del" data-id="${esc(m.id)}">elimina</button>`:''}</div></div></div>`;}).join('')
+    :`<div class="empty" style="padding:30px 10px"><b>Nessun messaggio</b>Scrivi qui per parlare tra direttore e segreteria. I coristi non vedono questa chat.</div>`;}
+function viewStaff(){
+  const f=S.bzFilter||'attesa';const all=(S.bozze||[]).slice().sort((a,b)=>((a.dati||{}).data||'').localeCompare((b.dati||{}).data||'')||(b.createdAt||0)-(a.createdAt||0));
+  const L=f==='tutte'?all:all.filter(b=>(b.stato||'attesa')===f);
+  const cnt=k=>all.filter(b=>(b.stato||'attesa')===k).length;
+  setTimeout(()=>{staffMark('bozze');const c=document.getElementById('chl');if(c)c.scrollTop=c.scrollHeight;},0);
+  return `<div class="page-head"><div><div class="eyebrow">Solo direttore e segreteria</div><h1>Proposte e chat</h1><p class="sub">La segreteria propone celebrazioni e prove, il direttore le guarda. Quando una proposta è pronta, chiunque dei due la pubblica e diventa visibile ai coristi.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="bz-new-prog">${ic('plus',16,2.2)}Proposta di celebrazione</button><button class="btn ghost" data-act="bz-new-prova">${ic('plus',16,2.2)}Proposta di prova</button><button class="btn ghost only-m" data-act="ch-go">Vai alla chat${(S.chat||[]).filter(m=>m.autore!==S.role&&m.ts>staffSeen('chat')).length?' ●':''}</button></div></div>
+  <div class="grid2"><div>
+    <div class="chips">${[['attesa','In attesa'],['pubblicata','Pubblicate'],['scartata','Scartate'],['tutte','Tutte']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="bz-f" data-f="${k}">${l}${k!=='tutte'?` · ${cnt(k)}`:''}</button>`).join('')}</div>
+    ${L.length?L.map(bozzaCard).join(''):`<div class="card empty"><b>${f==='attesa'?'Nessuna proposta in attesa':'Nessuna proposta qui'}</b>Usa i pulsanti in alto per proporre una celebrazione o una prova.</div>`}
+  </div><div><div class="card chat"><div class="ch-head"><h3>Chat direttore – segreteria</h3><button class="lnk" data-act="ch-refresh">Aggiorna</button></div>
+    <div class="ch-list" id="chl">${chatHtml()}</div>
+    <form class="ch-form" id="chf"><textarea id="cht" rows="2" maxlength="2000" placeholder="Scrivi un messaggio…"></textarea><button class="btn" type="submit">Invia</button></form></div></div></div>`;
+}
+function staffChatRefresh(silent){if(!can3.proj())return Promise.resolve();
+  return api('getChat',S.token).then(r=>{const before=(S.chat||[]).length,lastTs=(S.chat||[]).slice(-1)[0];S.chat=r.chat||[];
+    const changed=S.chat.length!==before||((S.chat.slice(-1)[0]||{}).id!==(lastTs||{}).id);
+    if(changed){if(S.tab==='staff'){const c=document.getElementById('chl');if(c){c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;}staffMark('chat');}renderNavBadge();}
+  }).catch(e=>{if(!silent)toast(errMsg(e));});}
+function renderNavBadge(){const n=staffUnread();document.querySelectorAll('[data-tab="staff"]').forEach(b=>{let s=b.querySelector('.nbadge');if(n){if(!s){s=document.createElement('span');s.className='nbadge';b.appendChild(s);}s.textContent=n>9?'9+':n;}else if(s)s.remove();});}
+let chatBg=0;setInterval(()=>{if(!S.token||!can3.proj()||document.hidden||S.offline)return;if(S.tab==='staff'||Date.now()-chatBg>90000){chatBg=Date.now();staffChatRefresh(true);}},8000);
+document.addEventListener('submit',e=>{if(e.target.id!=='chf')return;e.preventDefault();const ta=document.getElementById('cht');const t=ta.value.trim();if(!t)return;ta.value='';
+  const tmp={id:'tmp'+Date.now(),autore:S.role,nome:me().nome||'',testo:t,ts:Date.now()};S.chat=(S.chat||[]).concat(tmp);const c=document.getElementById('chl');if(c){c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;}
+  api('sendChat',S.token,t,me().nome||'').then(r=>{S.chat=r.chat;staffMark('chat');const c2=document.getElementById('chl');if(c2){c2.innerHTML=chatHtml();c2.scrollTop=c2.scrollHeight;}}).catch(er=>{toast('Messaggio non inviato: '+errMsg(er));S.chat=S.chat.filter(x=>x!==tmp);ta.value=t;const c3=document.getElementById('chl');if(c3)c3.innerHTML=chatHtml();});});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cht'&&e.key==='Enter'&&!e.shiftKey&&window.innerWidth>820){e.preventDefault();e.target.form.requestSubmit();}});
+function publishBozzaForm(b){const d=b.dati||{};const rep=b.stato==='pubblicata';
+  openModal(`<h2>${rep?'Ripubblicare le modifiche?':'Pubblicare per i coristi?'}</h2><form id="f"><p style="margin:0 0 12px">${b.tipo==='prova'?'La prova':'La celebrazione'} <b>${esc(b.tipo==='prova'?(d.titolo||'Prova del coro'):(d.titolo||'Santa Messa'))}</b> del <b>${esc(fLong(d.data||''))}</b> ${rep?'verrà aggiornata':'comparirà'} nell'app di tutti i coristi${b.tipo==='prova'?', nella scheda Prove':', nella schermata Domenica'}.</p>
+    ${avvisaBox(!rep)}${foot(rep?'Ripubblica':'Pubblica')}</form>`,m=>{
+    m.querySelector('#f').onsubmit=e=>{e.preventDefault();const av=avvisaVal(m);guard(m,async()=>{const r=await api('publishBozza',S.token,b.id,av);apply(r);notifToast(rep?'Modifiche pubblicate':'Pubblicata per i coristi',r.notifResult);});};});
+}
+
 /* ================= modali ================= */
 let busy=false;
 function openModal(html,mount,wide){$modal.innerHTML=`<div class="sheet ${wide?'wide':''}">${html}</div>`;$modal.classList.remove('hidden');const f=$modal.querySelector('input:not([type=hidden]),select,textarea');if(f&&!wide)setTimeout(()=>f.focus(),30);mount&&mount($modal);}
@@ -1648,7 +1738,7 @@ async function loadAll(){
 }
 
 /* ---------- programma ---------- */
-function progForm(p,dup,prefill){
+function progForm(p,dup,prefill,bz){
   const isNew=!p||dup;const isMod=!!(p&&p.modello&&!dup);
   const base=prefill?JSON.parse(JSON.stringify(prefill)):p?JSON.parse(JSON.stringify(p)):{data:nextSunday(),titolo:'',tempo:'ordinario',tipo:'messa',ora:'',luogo:'',note:'',scelte:MESSA_DEF.map(m=>({m,c:''}))};
   if(dup){base.data=nextSunday();delete base.id;}
@@ -1665,7 +1755,7 @@ function progForm(p,dup,prefill){
     m.querySelector('#addm').innerHTML=`<option value="">+ Aggiungi un momento…</option>`+avail.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
   };
   const mods=(S.modelli||[]);
-  openModal(`<h2>${isMod?'Modifica modello':isNew?'Nuovo programma':'Modifica programma'}</h2><form id="f">
+  openModal(`<h2>${bz?(bz.id?'Modifica proposta di celebrazione':'Proposta di celebrazione'):isMod?'Modifica modello':isNew?'Nuovo programma':'Modifica programma'}</h2>${bz?`<p class="muted" style="margin:-6px 0 12px;font-size:14px">La proposta resta nell'area riservata: i coristi la vedranno solo quando verrà pubblicata.</p>`:''}<form id="f">
     ${isNew&&!prefill&&mods.length?`<div class="field"><label>Parti da un modello (facoltativo)</label><select id="mod"><option value="">— nessun modello —</option>${mods.map(x=>`<option value="${esc(x.id)}">${esc((x.titolo||TIPO_L[x.tipo]||'Modello')+' · '+(TIPO_L[x.tipo]||''))}</option>`).join('')}</select></div>`:''}
     <div class="field"><label>Tipo di celebrazione</label><select id="tipo">${CELEB.map(([k,l])=>`<option value="${k}" ${base.tipo===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="row3"><div class="field" ${isMod?'style="display:none"':''}><label>Data</label><input id="data" type="date" ${isMod?'':'required'} value="${esc(base.data||'')}"></div>
@@ -1675,8 +1765,8 @@ function progForm(p,dup,prefill){
     <div class="field"><label>Luogo (facoltativo)</label><input id="luogo" maxlength="120" value="${esc(base.luogo)}"></div></div>
     <div class="field"><label style="display:flex;justify-content:space-between;align-items:center">Canti per momento della Messa<button type="button" class="btn ghost sm" id="auto">${ic('M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8L4 8.8h6.1z',14)}Proponi canti</button></label><div class="status" id="autost"></div><div id="moms"></div><select id="addm" style="border:1px dashed var(--line);border-radius:10px;padding:9px 10px;background:#fff"></select></div>
     <div class="field"><label>Note per il coro (facoltative)</label><textarea id="note" maxlength="1500">${esc(base.note)}</textarea></div>
-    ${isMod?'':`<label class="chk"><input type="checkbox" id="asmod"> Salva anche come modello riutilizzabile (per matrimoni, funerali…)</label>`}
-    ${isMod?'':avvisaBox(isNew)}${foot(isMod?'Salva modello':'Salva programma')}</form>`,m=>{
+    ${bz?`<div class="field"><label>Nota per ${S.role==='segreteria'?'il direttore':'la segreteria'} (facoltativa)</label><textarea id="bznota" maxlength="2000" placeholder="Es. Ho scelto canti mariani perché…">${esc(bz.nota||'')}</textarea></div>`:isMod?'':`<label class="chk"><input type="checkbox" id="asmod"> Salva anche come modello riutilizzabile (per matrimoni, funerali…)</label>`}
+    ${bz||isMod?'':avvisaBox(isNew)}${foot(bz?'Salva proposta':isMod?'Salva modello':'Salva programma')}</form>`,m=>{
     draw(m);
     const reMom=list=>{const keep=order.filter(k=>picks[k].some(Boolean)&&!list.includes(k));const nord=list.concat(keep).sort((a,b)=>MOMENTI.findIndex(x=>x[0]===a)-MOMENTI.findIndex(x=>x[0]===b));const np={};nord.forEach(k=>np[k]=picks[k]||['']);order=nord;picks=np;};
     m.querySelector('#tipo').onchange=e=>{const t=CELEB.find(x=>x[0]===e.target.value);if(t){reMom(t[2]);draw(m);}};
@@ -1705,6 +1795,7 @@ function progForm(p,dup,prefill){
       const scelte=[];order.forEach(k=>picks[k].forEach(c=>{if(c)scelte.push({m:k,c});}));
       const d={data:isMod?'':g('data'),ora:g('ora'),tempo:g('tempo'),tipo:g('tipo'),titolo:g('titolo'),luogo:g('luogo'),note:g('note'),scelte,updatedAt:Date.now(),avvisa:isMod?false:avvisaVal(m)};
       if(isMod)d.modello=true;const asm=m.querySelector('#asmod');const alsoMod=asm&&asm.checked;
+      if(bz){delete d.avvisa;guard(m,async()=>{const r=await api('saveBozza',S.token,bz.id||null,{tipo:'prog',dati:d,nota:m.querySelector('#bznota').value.trim()});apply(r);toast(bz.id?'Proposta aggiornata':'Proposta salvata: la trovi in Staff');});return;}
       guard(m,async()=>{const r=await api('saveProg',S.token,isNew?null:p.id,d);
         if(isMod){apply(r);toast('Modello salvato');return;}
         S.selProg=r.savedId;let r2=r;if(alsoMod){const md=Object.assign({},d,{data:'',modello:true,avvisa:false});r2=await api('saveProg',S.token,null,md);r2.notifResult=r.notifResult;}
@@ -1865,6 +1956,16 @@ $app.addEventListener('click',e=>{
     case 'leggio-prog':{const p=find(S.progs);if(p)leggio((p.scelte||[]).map(x=>x.c),0);break;}
     case 'offline':scaricaOffline(id);break;
     case 'remote':remoteForm();break;
+    case 'bz-new-prog':progForm(null,false,null,{});break;
+    case 'bz-new-prova':provaForm(null,{});break;
+    case 'bz-edit':{const b=find(S.bozze||[]);if(!b)break;const d=JSON.parse(JSON.stringify(b.dati||{}));if(b.tipo==='prova')provaForm(Object.assign(d,{id:b.id}),{id:b.id,nota:b.nota});else progForm(null,false,d,{id:b.id,nota:b.nota});break;}
+    case 'bz-pub':{const b=find(S.bozze||[]);if(b)publishBozzaForm(b);break;}
+    case 'bz-st':api('setBozzaStato',S.token,id,el.dataset.st).then(apply).catch(e=>toast(errMsg(e)));break;
+    case 'bz-del':confirmBox('Eliminare la proposta?','La proposta verrà cancellata. Se era già pubblicata, la versione dei coristi resta.','Elimina',async()=>apply(await api('delBozza',S.token,id)));break;
+    case 'bz-f':S.bzFilter=el.dataset.f;render();break;
+    case 'ch-refresh':staffChatRefresh();break;
+    case 'ch-go':{const c=document.querySelector('.card.chat');if(c)c.scrollIntoView({behavior:'smooth'});staffMark('chat');break;}
+    case 'ch-del':api('delChat',S.token,id).then(r=>{S.chat=r.chat;render();}).catch(e=>toast(errMsg(e)));break;
     case 'tx-sync':if(!S.txSync){S.txSync=true;render();api('syncTesti',S.token).then(d=>{S.txSync=false;apply(d);const r=d.syncTesti||{};toast(r.busy?'Lettura già in corso, riprova tra poco':r.letti?`${r.letti} ${r.letti===1?'testo letto':'testi letti'}${r.restanti?' · altri '+r.restanti+' tra poco':''}`:'Nessun testo nuovo o modificato');}).catch(e=>{S.txSync=false;render();toast(errMsg(e));});}break;
     case 'foglio':foglioForm(id);break;
     case 'libretto':if(!S.testi.length)toast('Nessun testo caricato');else librettoForm(id||null);break;
