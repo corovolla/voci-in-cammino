@@ -309,7 +309,10 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 /* ===== Proiezione ===== */
 .pj{position:fixed;inset:0;z-index:100;background:#000;color:#fff;cursor:none;user-select:none;-webkit-user-select:none}
 .pj.ui{cursor:default}
-.pj-s{position:absolute;inset:4vh 5vw 4vh 5vw;display:flex;align-items:center;justify-content:center;text-align:center}
+.pj-h{position:absolute;top:2.2vh;left:0;right:0;text-align:center;font:600 clamp(12px,2.4vh,26px) var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#b48f55;opacity:.85;pointer-events:none}
+.pj-h::after{content:'';display:block;width:min(30vw,260px);height:1px;margin:1.1vh auto 0;background:linear-gradient(90deg,transparent,rgba(180,143,85,.7),transparent)}
+.pj.black .pj-h{visibility:hidden}
+.pj-s{position:absolute;inset:9vh 5vw 4vh 5vw;display:flex;align-items:center;justify-content:center;text-align:center}
 .pj-t{max-width:100%;max-height:100%;font-family:Georgia,"Times New Roman",serif;line-height:1.28}
 .pj-t .l{display:block}
 .pj-t.rit{font-weight:700;color:#fff3d6}
@@ -575,6 +578,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ic=(k,s=18,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]||k}"/></svg>`;
 const staff=cls=>`<svg class="${cls}" viewBox="0 0 600 60" preserveAspectRatio="none"><g stroke="#fff" stroke-width="1">${[6,18,30,42,54].map(y=>`<line x1="0" x2="600" y1="${y}" y2="${y}"/>`).join('')}</g></svg>`;
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function ymdOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/* primo giorno della settimana indicato (0=domenica, 1=lunedì), da domani in poi, che non abbia già un programma/prova pubblicato */
+function primoUtile(dow,taken){const d=new Date();d.setDate(d.getDate()+1);while(d.getDay()!==dow)d.setDate(d.getDate()+1);
+  for(let k=0;k<12;k++){const y=ymdOf(d);if(!taken.includes(y))return y;d.setDate(d.getDate()+7);}d.setDate(d.getDate()-84);return ymdOf(d);}
+const primaDomenicaUtile=()=>primoUtile(0,S.progs.filter(p=>(p.tipo||'messa')==='messa').map(p=>p.data));
+const primaProvaUtile=()=>primoUtile(1,S.prove.map(p=>p.data));
 function nextSunday(){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function pd(s){const [y,m,d]=(s||'').split('-').map(Number);return new Date(y,(m||1)-1,d||1);}
 const F=(o)=>new Intl.DateTimeFormat('it-IT',o);
@@ -876,7 +885,7 @@ function provaForm(p,bz){
   const isNew=!p||!!(bz&&!bz.id);const base=p?JSON.parse(JSON.stringify(p)):{data:todayStr(),ora:'',oraFine:'',luogo:'',titolo:'',note:'',canti:['']};
   let picks=(base.canti&&base.canti.length?base.canti:['']).slice();
   const draw=m=>{m.querySelector('#pc').innerHTML=picks.map((c,i)=>pickRow('_all',i,c,'',picks.length>1)).join('');};
-  openModal(`<h2>${bz?(bz.id?'Modifica proposta di prova':'Proposta di prova'):isNew?'Nuova prova':'Modifica prova'}</h2>${bz?`<p class="muted" style="margin:-6px 0 12px;font-size:14px">La proposta resta nell'area riservata: i coristi la vedranno solo quando verrà pubblicata.</p>`:''}<form id="f">
+  openModal(`<h2>${bz?(bz.id?'Modifica proposta di prova':'Proposta per le prove'):isNew?'Nuova prova':'Modifica prova'}</h2>${bz?`<p class="muted" style="margin:-6px 0 12px;font-size:14px">${bz.kind==='prova'?`Data proposta: il primo lunedì ancora libero, <b>${esc(fLong(base.data))}</b>${base.ora?`, con l'orario e il luogo dell'ultima prova`:''}. Puoi cambiarli qui sotto. `:''}La proposta resta nell'area riservata: i coristi la vedranno solo quando verrà pubblicata.</p>`:''}<form id="f">
     <div class="row3"><div class="field"><label>Data</label><input id="data" type="date" required value="${esc(base.data)}"></div>
     <div class="field"><label>Ora inizio</label><input id="ora" type="time" value="${esc(base.ora)}"></div>
     <div class="field"><label>Ora fine</label><input id="oraFine" type="time" value="${esc(base.oraFine)}"></div></div>
@@ -1171,7 +1180,7 @@ function project(items){
   const sl=buildSlides(items);let i=0,hideT=null;
   const el=document.createElement('div');el.className='pj ui';el.id='proj';
   const songs=[];sl.forEach((s,k)=>{if(s.k==='title')songs.push([k,s.titolo]);});
-  el.innerHTML=`<div class="pj-s"><div class="pj-t"></div></div><div class="pj-bar"><button data-pj="prev">◀</button><span id="pjc"></span><button data-pj="next">▶</button>
+  el.innerHTML=`<div class="pj-h">${esc(cfg('parrocchia')||'Parrocchia Immacolata e San Michele')}</div><div class="pj-s"><div class="pj-t"></div></div><div class="pj-bar"><button data-pj="prev">◀</button><span id="pjc"></span><button data-pj="next">▶</button>
     ${songs.length>1?`<select id="pjs">${songs.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select>`:''}
     <button data-pj="black">Schermo nero</button>${can3.proj()&&S.token?'<button data-pj="remote" id="pjrm">Telecomando</button>':''}<button data-pj="fs">Schermo intero</button><button data-pj="exit">Esci</button></div>`;
   document.body.appendChild(el);
@@ -1659,7 +1668,7 @@ function bozzaCard(b){const d=b.dati||{};const st=BZ_ST[b.stato]||BZ_ST.attesa;
   const songs=b.tipo==='prova'?(d.canti||[]).map(c=>{const k=cantoById(c);return `<li>${esc(k?k.titolo:'Canto non più in repertorio')}</li>`;}).join('')
     :(d.scelte||[]).filter(x=>x.c).map(x=>{const k=cantoById(x.c);return `<li><span>${esc(MOM_L[x.m]||x.m)}</span>${esc(k?k.titolo:'Canto non più in repertorio')}</li>`;}).join('');
   const title=b.tipo==='prova'?(d.titolo||'Prova del coro'):(d.titolo||'Santa Messa');
-  return `<div class="card bz ${st[1]}"><div class="bz-h"><div><div class="bz-k">${b.tipo==='prova'?'Proposta di prova':'Proposta di celebrazione'}${b.tipo!=='prova'&&d.tipo&&d.tipo!=='messa'?' · '+esc(TIPO_L[d.tipo]||''):''}</div>
+  return `<div class="card bz ${st[1]}"><div class="bz-h"><div><div class="bz-k">${b.tipo==='prova'?'Proposta per le prove':(!d.tipo||d.tipo==='messa')?'Proposta per la Messa domenicale':'Proposta · '+esc(TIPO_L[d.tipo]||'Celebrazione')}</div>
       <div class="bz-t">${esc(title)}</div><div class="bz-d">${esc(fLong(d.data||''))}${d.ora?' · ore '+esc(d.ora):''}${d.oraFine?'–'+esc(d.oraFine):''}${d.luogo?' · '+esc(d.luogo):''}</div></div><span class="bz-st">${st[0]}</span></div>
     ${songs?`<ul class="bz-l">${songs}</ul>`:'<p class="muted" style="font-size:13.5px;margin:6px 0">Nessun canto scelto.</p>'}
     ${b.nota?`<div class="bz-n"><b>Nota:</b> ${esc(b.nota)}</div>`:''}
@@ -1679,7 +1688,7 @@ function viewStaff(){
   const cnt=k=>all.filter(b=>(b.stato||'attesa')===k).length;
   setTimeout(()=>{staffMark('bozze');const c=document.getElementById('chl');if(c)c.scrollTop=c.scrollHeight;},0);
   return `<div class="page-head"><div><div class="eyebrow">Solo direttore e segreteria</div><h1>Proposte e chat</h1><p class="sub">La segreteria propone celebrazioni e prove, il direttore le guarda. Quando una proposta è pronta, chiunque dei due la pubblica e diventa visibile ai coristi.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="bz-new-prog">${ic('plus',16,2.2)}Proposta di celebrazione</button><button class="btn ghost" data-act="bz-new-prova">${ic('plus',16,2.2)}Proposta di prova</button><button class="btn ghost only-m" data-act="ch-go">Vai alla chat${(S.chat||[]).filter(m=>m.autore!==S.role&&m.ts>staffSeen('chat')).length?' ●':''}</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="bz-new-prog">${ic('plus',16,2.2)}Proposta per la Messa domenicale</button><button class="btn ghost" data-act="bz-new-prova">${ic('plus',16,2.2)}Proposta per le prove</button><button class="btn ghost" data-act="bz-new-altro">${ic('plus',16,2.2)}Altra celebrazione</button><button class="btn ghost only-m" data-act="ch-go">Vai alla chat${(S.chat||[]).filter(m=>m.autore!==S.role&&m.ts>staffSeen('chat')).length?' ●':''}</button></div></div>
   <div class="grid2"><div>
     <div class="chips">${[['attesa','In attesa'],['pubblicata','Pubblicate'],['scartata','Scartate'],['tutte','Tutte']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="bz-f" data-f="${k}">${l}${k!=='tutte'?` · ${cnt(k)}`:''}</button>`).join('')}</div>
     ${L.length?L.map(bozzaCard).join(''):`<div class="card empty"><b>${f==='attesa'?'Nessuna proposta in attesa':'Nessuna proposta qui'}</b>Usa i pulsanti in alto per proporre una celebrazione o una prova.</div>`}
@@ -1698,10 +1707,12 @@ document.addEventListener('submit',e=>{if(e.target.id!=='chf')return;e.preventDe
   const tmp={id:'tmp'+Date.now(),autore:S.role,nome:me().nome||'',testo:t,ts:Date.now()};S.chat=(S.chat||[]).concat(tmp);const c=document.getElementById('chl');if(c){c.innerHTML=chatHtml();c.scrollTop=c.scrollHeight;}
   api('sendChat',S.token,t,me().nome||'').then(r=>{S.chat=r.chat;staffMark('chat');const c2=document.getElementById('chl');if(c2){c2.innerHTML=chatHtml();c2.scrollTop=c2.scrollHeight;}}).catch(er=>{toast('Messaggio non inviato: '+errMsg(er));S.chat=S.chat.filter(x=>x!==tmp);ta.value=t;const c3=document.getElementById('chl');if(c3)c3.innerHTML=chatHtml();});});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cht'&&e.key==='Enter'&&!e.shiftKey&&window.innerWidth>820){e.preventDefault();e.target.form.requestSubmit();}});
-function publishBozzaForm(b){const d=b.dati||{};const rep=b.stato==='pubblicata';
-  openModal(`<h2>${rep?'Ripubblicare le modifiche?':'Pubblicare per i coristi?'}</h2><form id="f"><p style="margin:0 0 12px">${b.tipo==='prova'?'La prova':'La celebrazione'} <b>${esc(b.tipo==='prova'?(d.titolo||'Prova del coro'):(d.titolo||'Santa Messa'))}</b> del <b>${esc(fLong(d.data||''))}</b> ${rep?'verrà aggiornata':'comparirà'} nell'app di tutti i coristi${b.tipo==='prova'?', nella scheda Prove':', nella schermata Domenica'}.</p>
-    ${avvisaBox(!rep)}${foot(rep?'Ripubblica':'Pubblica')}</form>`,m=>{
-    m.querySelector('#f').onsubmit=e=>{e.preventDefault();const av=avvisaVal(m);guard(m,async()=>{const r=await api('publishBozza',S.token,b.id,av);apply(r);notifToast(rep?'Modifiche pubblicate':'Pubblicata per i coristi',r.notifResult);});};});
+function bozzaTarget(b){const d=b.dati||{};if(b.pubId){const L=b.tipo==='prova'?S.prove:S.progs;const x=L.find(y=>y.id===b.pubId);if(x)return x;}
+  return b.tipo==='prova'?S.prove.find(x=>x.data===d.data):S.progs.find(x=>x.data===d.data&&(x.tipo||'messa')===(d.tipo||'messa'));}
+function publishBozzaForm(b){const d=b.dati||{};const tg=bozzaTarget(b);const rep=!!tg;const again=b.stato==='pubblicata';
+  openModal(`<h2>${again?'Ripubblicare le modifiche?':rep?'Aggiornare per i coristi?':'Pubblicare per i coristi?'}</h2><form id="f"><p style="margin:0 0 12px">${b.tipo==='prova'?'La prova':'La celebrazione'} <b>${esc(b.tipo==='prova'?(d.titolo||'Prova del coro'):(d.titolo||'Santa Messa'))}</b> del <b>${esc(fLong(d.data||''))}</b> ${rep?'sostituirà quella già presente':'comparirà'} nell'app di tutti i coristi${b.tipo==='prova'?', nella scheda Prove':', nella schermata Domenica'}.</p>${tg&&!b.pubId?`<div class="bz-n" style="margin-bottom:10px">Per questa data c'è già ${b.tipo==='prova'?'una prova':'un programma'} pubblicato («${esc(tg.titolo||(b.tipo==='prova'?'Prova del coro':'Santa Messa'))}»): verrà <b>aggiornato</b> con i canti di questa proposta, senza crearne un doppione. Titolo, orario e luogo restano quelli già presenti se nella proposta sono vuoti.</div>`:''}
+    ${avvisaBox(!rep)}${foot(again?'Ripubblica':rep?'Aggiorna':'Pubblica')}</form>`,m=>{
+    m.querySelector('#f').onsubmit=e=>{e.preventDefault();const av=avvisaVal(m);guard(m,async()=>{const r=await api('publishBozza',S.token,b.id,av);if(b.tipo!=='prova'&&r.savedId)S.selProg=r.savedId;apply(r);notifToast(rep?'Aggiornato per i coristi: lo trovi in '+(b.tipo==='prova'?'Prove':'Domenica'):'Pubblicata per i coristi: la trovi in '+(b.tipo==='prova'?'Prove':'Domenica'),r.notifResult);});};});
 }
 
 /* ================= modali ================= */
@@ -1755,7 +1766,7 @@ function progForm(p,dup,prefill,bz){
     m.querySelector('#addm').innerHTML=`<option value="">+ Aggiungi un momento…</option>`+avail.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
   };
   const mods=(S.modelli||[]);
-  openModal(`<h2>${bz?(bz.id?'Modifica proposta di celebrazione':'Proposta di celebrazione'):isMod?'Modifica modello':isNew?'Nuovo programma':'Modifica programma'}</h2>${bz?`<p class="muted" style="margin:-6px 0 12px;font-size:14px">La proposta resta nell'area riservata: i coristi la vedranno solo quando verrà pubblicata.</p>`:''}<form id="f">
+  openModal(`<h2>${bz?(bz.id?'Modifica proposta di celebrazione':bz.kind==='domenica'?'Proposta per la Messa domenicale':'Proposta di celebrazione'):isMod?'Modifica modello':isNew?'Nuovo programma':'Modifica programma'}</h2>${bz?`<p class="muted" style="margin:-6px 0 12px;font-size:14px">${bz.kind==='domenica'?`Data proposta: la prima domenica ancora libera, <b>${esc(fLong(base.data))}</b>. Puoi cambiarla qui sotto. `:''}La proposta resta nell'area riservata: i coristi la vedranno solo quando verrà pubblicata.</p>`:''}<form id="f">
     ${isNew&&!prefill&&mods.length?`<div class="field"><label>Parti da un modello (facoltativo)</label><select id="mod"><option value="">— nessun modello —</option>${mods.map(x=>`<option value="${esc(x.id)}">${esc((x.titolo||TIPO_L[x.tipo]||'Modello')+' · '+(TIPO_L[x.tipo]||''))}</option>`).join('')}</select></div>`:''}
     <div class="field"><label>Tipo di celebrazione</label><select id="tipo">${CELEB.map(([k,l])=>`<option value="${k}" ${base.tipo===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="row3"><div class="field" ${isMod?'style="display:none"':''}><label>Data</label><input id="data" type="date" ${isMod?'':'required'} value="${esc(base.data||'')}"></div>
@@ -1956,8 +1967,9 @@ $app.addEventListener('click',e=>{
     case 'leggio-prog':{const p=find(S.progs);if(p)leggio((p.scelte||[]).map(x=>x.c),0);break;}
     case 'offline':scaricaOffline(id);break;
     case 'remote':remoteForm();break;
-    case 'bz-new-prog':progForm(null,false,null,{});break;
-    case 'bz-new-prova':provaForm(null,{});break;
+    case 'bz-new-prog':progForm(null,false,{data:primaDomenicaUtile(),titolo:'',tempo:(t=>t.mariano&&t.tempo==='ordinario'?'mariano':t.tempo)(tempoDi(primaDomenicaUtile())),tipo:'messa',ora:'',luogo:'',note:'',scelte:MESSA_DEF.map(m=>({m,c:''}))},{kind:'domenica'});break;
+    case 'bz-new-altro':progForm(null,false,null,{kind:'altro'});break;
+    case 'bz-new-prova':{const last=S.prove.slice().sort(cmpP).slice(-1)[0]||{};provaForm({data:primaProvaUtile(),ora:last.ora||'',oraFine:last.oraFine||'',luogo:last.luogo||'',titolo:'',note:'',canti:['']},{kind:'prova'});break;}
     case 'bz-edit':{const b=find(S.bozze||[]);if(!b)break;const d=JSON.parse(JSON.stringify(b.dati||{}));if(b.tipo==='prova')provaForm(Object.assign(d,{id:b.id}),{id:b.id,nota:b.nota});else progForm(null,false,d,{id:b.id,nota:b.nota});break;}
     case 'bz-pub':{const b=find(S.bozze||[]);if(b)publishBozzaForm(b);break;}
     case 'bz-st':api('setBozzaStato',S.token,id,el.dataset.st).then(apply).catch(e=>toast(errMsg(e)));break;
