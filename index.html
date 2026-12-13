@@ -497,6 +497,15 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .ch-t{white-space:pre-wrap;font-size:15px;line-height:1.4;word-break:break-word}
 .ch-time{font-size:11px;opacity:.7;margin-top:2px;text-align:right}.ch-m.me .ch-time .lnk{color:#fff}
 .ch-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line-2)}.ch-form textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:15px var(--sans);min-height:42px}
+/* ===== più celebrazioni in programma ===== */
+.sess{margin:0 0 14px;min-width:0;max-width:100%}
+.grid2>div{min-width:0}
+.sess-h{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-2);margin-bottom:6px}
+.sess-l{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.sess-c{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 14px;cursor:pointer;text-align:left;max-width:240px}
+.sess-c .sess-d{font-size:11.5px;color:var(--muted);text-transform:capitalize}
+.sess-c .sess-t{font:600 15px var(--serif);color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.sess-c.on{background:var(--navy);border-color:var(--navy)}.sess-c.on .sess-d{color:#c9cdd8}.sess-c.on .sess-t{color:#fff}
 /* ===== comandi sempre raggiungibili sul telefono ===== */
 .libv{padding-top:env(safe-area-inset-top)}
 .lib-bar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -721,21 +730,22 @@ function viewShell(){
 function upcomingProgs(){const t=todayStr();return S.progs.filter(p=>p.data>=t).sort((a,b)=>a.data.localeCompare(b.data));}
 function pastProgs(){const t=todayStr();return S.progs.filter(p=>p.data<t).sort((a,b)=>b.data.localeCompare(a.data));}
 function viewDomenica(){
-  const up=upcomingProgs(),past=pastProgs();
+  const up=upcomingProgs(),staffR=can.progs()||can3.proj(),past=staffR?pastProgs():[];
   let sel=S.selProg&&S.progs.find(p=>p.id===S.selProg);
+  if(sel&&!staffR&&sel.data<todayStr())sel=null; /* i coristi vedono solo le celebrazioni di oggi e future */
   if(!sel)sel=up[0]||past[0]||null;
   const head=`<div class="page-head"><div><div class="eyebrow">Programma dei canti</div><h1>La domenica del coro</h1></div>
     ${can3.proposta()||can.progs()||can3.proj()?`<div style="display:flex;gap:8px;flex-wrap:wrap">${can3.proj()?`<button class="btn ghost" data-act="remote">${ic('M7 2h10v20H7zM11 18h2',16)}Telecomando</button>`:''}${can3.proposta()?`<button class="btn ghost" data-act="proposta">${ic('M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8L4 8.8h6.1z',16)}Proposta canti</button>`:''}${can.progs()?`<button class="btn gold" data-act="prog-new">${ic('plus',16,2.2)}Nuovo programma</button>`:''}</div>`:''}</div>`;
   if(!S.loaded.progs||!S.loaded.canti)return head+`<div class="loading">Caricamento…</div>`;
   let main='';
   if(!sel){
-    main=`<div class="empty"><b>Nessun programma ancora</b>${can.progs()?'Crea il programma della prossima domenica scegliendo i canti per ogni momento della Messa.':'Il direttore pubblicherà qui i canti della prossima celebrazione.'}</div>`;
+    main=`<div class="empty"><b>${staffR?'Nessun programma ancora':'Nessuna celebrazione in programma'}</b>${can.progs()?'Crea il programma della prossima domenica scegliendo i canti per ogni momento della Messa.':'Il direttore pubblicherà qui i canti della prossima celebrazione.'}</div>`;
   }else{
     const isPast=sel.data<todayStr();
     const rows=(sel.scelte||[]).filter(x=>x&&x.c);
     main=`<div class="hero">${staff('lines')}
       ${S.role?`<div class="acts">${can3.proj()?`<button data-act="proj-prog" data-id="${esc(sel.id)}">▶ Proietta</button>`:''}<button data-act="leggio-prog" data-id="${esc(sel.id)}">Leggio</button><button data-act="libretto" data-id="${esc(sel.id)}">Libretto</button><button data-act="foglio" data-id="${esc(sel.id)}">Foglio canti</button><button data-act="offline" data-id="${esc(sel.id)}">${rows.length&&rows.every(x=>{const c=cantoById(x.c);return !c||!c.d||S.offPdf[c.d];})?'✓ Senza internet':'Scarica per senza internet'}</button>${can.progs()?`${S.pub&&S.pub.onesignal?`<button data-act="notif-send" data-kind="prog" data-id="${esc(sel.id)}">Avvisa il coro</button>`:''}<button data-act="prog-edit" data-id="${esc(sel.id)}">Modifica</button><button data-act="prog-dup" data-id="${esc(sel.id)}">Duplica</button>${can.progs()?`<button data-act="prog-del" data-id="${esc(sel.id)}">Elimina</button>`:''}`:''}</div>`:''}
-      <div class="eyebrow">${isPast?'Celebrazione passata':'Prossima celebrazione'} · ${esc(fLong(sel.data))}${sel.ora?' · ore '+esc(sel.ora):''}</div>
+      <div class="eyebrow">${isPast?'Celebrazione passata':up[0]&&up[0].id===sel.id?'Prossima celebrazione':'In programma'} · ${esc(fLong(sel.data))}${sel.ora?' · ore '+esc(sel.ora):''}</div>
       <h2>${esc(sel.titolo||'Santa Messa')}</h2>
       <div class="meta">${sel.tipo&&sel.tipo!=='messa'?`<span class="tl"><i></i>${esc(TIPO_L[sel.tipo]||'')}</span>`:''}${tl(sel.tempo)}${sel.luogo?`<span>${ic('pin',14)} ${esc(sel.luogo)}</span>`:''}</div>
       ${sel.note?`<div class="note">${esc(sel.note)}</div>`:''}
@@ -743,18 +753,19 @@ function viewDomenica(){
     ${presBox('prog',sel.id,isPast)}
     <div class="card prog" style="margin-top:14px">${rows.length?rows.map((x,i)=>progRow(x,i,null,rows.map(r=>r.c))).join(''):`<div class="pad muted">Nessun canto inserito.</div>`}</div>`;
   }
-  main=avvisiBox()+`<div class="me-row">${meChip()}</div>`+main;
+  const strip=up.length>1||(sel&&up.length&&!up.some(p=>p.id===sel.id))?`<div class="sess"><div class="sess-h">${up.length} ${up.length===1?'celebrazione in programma':'celebrazioni in programma'}</div><div class="sess-l">${up.map((p,k)=>`<button class="sess-c ${sel&&sel.id===p.id?'on':''}" data-act="prog-sel" data-id="${esc(p.id)}"><span class="sess-d">${k===0?'Prossima · ':''}${esc(fWd(p.data))} ${pd(p.data).getDate()} ${esc(F({month:'short'}).format(pd(p.data)).replace('.',''))}</span><span class="sess-t">${esc(p.titolo||TIPO_L[p.tipo]||'Santa Messa')}</span></button>`).join('')}</div></div>`:'';
+  main=avvisiBox()+`<div class="me-row">${meChip()}</div>`+strip+main;
   // side column
   main+=lettureBox(sel);
   const nP=S.prove.filter(p=>p.data>=todayStr()).sort((a,b)=>(a.data+(a.ora||'')).localeCompare(b.data+(b.ora||'')))[0];
   const provaMini=nP?`<div class="card side-card" style="margin-bottom:16px"><h3>Prossima prova</h3><div class="mini"><div class="dt"><b>${pd(nP.data).getDate()}</b><span>${esc(fWd(nP.data))}</span></div><div class="tx"><b>${nP.ora?'Ore '+esc(nP.ora):'Prova'}${nP.luogo?' · '+esc(nP.luogo):''}</b><div>${(nP.canti||[]).length} canti da preparare</div></div></div><div style="padding:6px 12px 12px"><button class="lnk" data-act="tab" data-tab="prove">Vedi i canti della prova →</button></div></div>`:'';
   const nextA=S.appts.filter(a=>a.data>=todayStr()).sort(cmpAppt).slice(0,3);
   const lastAud=S.audios.slice(0,3);
-  const others=up.filter(p=>!sel||p.id!==sel.id);
+  const others=up.filter(p=>!sel||p.id!==sel.id);/* elenco laterale: per i coristi solo le successive */
   const side=provaMini+`
     ${others.length||past.length?`<div class="card side-card"><h3>Altri programmi</h3><div class="plist">
       ${others.map(p=>progItem(p,sel)).join('')}
-      ${past.length?`<div class="item" data-act="past-progs" style="color:var(--muted);font-size:13px">${S.showPastProgs?'Nascondi':'Mostra'} programmi passati (${past.length})</div>`:''}
+      ${staffR&&past.length?`<div class="item" data-act="past-progs" style="color:var(--muted);font-size:13px">${S.showPastProgs?'Nascondi':'Mostra'} programmi passati (${past.length})</div>`:''}
       ${S.showPastProgs?past.filter(p=>!sel||p.id!==sel.id).map(p=>progItem(p,sel)).join(''):''}
     </div></div>`:''}
     <div class="card side-card" style="margin-top:16px"><h3>Prossimi appuntamenti</h3>
@@ -1945,7 +1956,7 @@ $app.addEventListener('click',e=>{
     case 'past-progs':S.showPastProgs=!S.showPastProgs;render();break;
     case 'voce':S.voce=el.dataset.voce;render();break;
     case 'play':S.playing=S.playing===el.dataset.key?null:el.dataset.key;render();break;
-    case 'prog-sel':S.selProg=id;S.playing=null;render();window.scrollTo(0,0);break;
+    case 'prog-sel':{const inStrip=!!el.closest('.sess');S.selProg=id;S.playing=null;render();if(!inStrip)window.scrollTo(0,0);const c=document.querySelector('.sess-c.on');if(c)c.scrollIntoView({block:'nearest',inline:'center'});break;}
     case 'prog-new':progForm();break;
     case 'proposta':propostaForm();break;
     case 'lett-mode':S.lettMode=el.dataset.m;render();break;
