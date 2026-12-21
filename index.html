@@ -506,6 +506,8 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .sess-c .sess-d{font-size:11.5px;color:var(--muted);text-transform:capitalize}
 .sess-c .sess-t{font:600 15px var(--serif);color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 .sess-c.on{background:var(--navy);border-color:var(--navy)}.sess-c.on .sess-d{color:#c9cdd8}.sess-c.on .sess-t{color:#fff}
+.pm-add{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin-top:8px;border:1px dashed var(--line);background:transparent;border-radius:10px;padding:8px 10px;font:600 13px var(--sans);color:var(--gold-2);cursor:pointer}
+.pm-add:hover{background:var(--ivory)}
 /* ===== comandi sempre raggiungibili sul telefono ===== */
 .libv{padding-top:env(safe-area-inset-top)}
 .lib-bar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -1771,10 +1773,10 @@ function progForm(p,dup,prefill,bz){
   (base.scelte||[]).forEach(x=>{if(!picks[x.m]){picks[x.m]=[];order.push(x.m);}picks[x.m].push(x.c||'');});
   const draw=m=>{
     const tempo=m.querySelector('#tempo').value;
-    m.querySelector('#moms').innerHTML=order.map(k=>`<div class="pm" data-m="${k}"><div class="h"><b>${esc(MOM_L[k]||k)}</b><span><button type="button" class="lnk" data-addc="${k}">+ altro canto</button><button type="button" class="lnk" data-rmm="${k}">Rimuovi</button></span></div>
-      ${picks[k].map((c,i)=>pickRow(k,i,c,tempo,picks[k].length>1)).join('')}</div>`).join('');
-    const avail=MOMENTI.filter(([k])=>!order.includes(k)&&k!=='altro');
-    m.querySelector('#addm').innerHTML=`<option value="">+ Aggiungi un momento…</option>`+avail.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+    m.querySelector('#moms').innerHTML=order.map(k=>`<div class="pm" data-m="${k}"><div class="h"><b>${esc(MOM_L[k]||k)}</b><span><button type="button" class="lnk" data-rmm="${k}">Rimuovi</button></span></div>
+      ${picks[k].map((c,i)=>pickRow(k,i,c,tempo,picks[k].length>1)).join('')}<button type="button" class="pm-add" data-addc="${k}">${ic('plus',14,2.2)}Aggiungi un altro canto (${esc(MOM_L[k]||k)})</button></div>`).join('');
+    const avail=MOMENTI.filter(([k])=>k!=='altro');
+    m.querySelector('#addm').innerHTML=`<option value="">+ Aggiungi un momento o un altro canto…</option>`+avail.map(([k,l])=>`<option value="${k}">${l}${order.includes(k)?' (un altro canto)':''}</option>`).join('');
   };
   const mods=(S.modelli||[]);
   openModal(`<h2>${bz?(bz.id?'Modifica proposta di celebrazione':bz.kind==='domenica'?'Proposta per la Messa domenicale':'Proposta di celebrazione'):isMod?'Modifica modello':isNew?'Nuovo programma':'Modifica programma'}</h2>${bz?`<p class="muted" style="margin:-6px 0 12px;font-size:14px">${bz.kind==='domenica'?`Data proposta: la prima domenica ancora libera, <b>${esc(fLong(base.data))}</b>. Puoi cambiarla qui sotto. `:''}La proposta resta nell'area riservata: i coristi la vedranno solo quando verrà pubblicata.</p>`:''}<form id="f">
@@ -1807,10 +1809,11 @@ function progForm(p,dup,prefill,bz){
     m.querySelector('#tempo').onchange=()=>draw(m);
     wirePicker(m.querySelector('#moms'),()=>m.querySelector('#tempo').value,(k,i,v)=>{picks[k][i]=v;});
     m.querySelector('#moms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-      if(b.dataset.addc){picks[b.dataset.addc].push('');draw(m);}
+      if(b.dataset.addc){const k=b.dataset.addc;picks[k].push('');draw(m);const r=m.querySelectorAll(`#moms .pm[data-m="${k}"] .pq`);if(r.length)r[r.length-1].focus();}
       else if(b.dataset.rmm){const k=b.dataset.rmm;order=order.filter(x=>x!==k);delete picks[k];draw(m);}
       else if(b.dataset.rmc){picks[b.dataset.rmc].splice(+b.dataset.i,1);draw(m);}});
     m.querySelector('#addm').onchange=e=>{const k=e.target.value;if(!k)return;
+      if(order.includes(k)){picks[k].push('');draw(m);const r=m.querySelectorAll(`#moms .pm[data-m="${k}"] .pq`);if(r.length){r[r.length-1].scrollIntoView({block:'center'});r[r.length-1].focus();}return;}
       const pos=MOMENTI.findIndex(x=>x[0]===k);let idx=order.findIndex(o=>MOMENTI.findIndex(x=>x[0]===o)>pos);if(idx<0)idx=order.length;
       order.splice(idx,0,k);picks[k]=[''];draw(m);};
     m.querySelector('#f').onsubmit=e=>{e.preventDefault();const g=id=>m.querySelector('#'+id).value.trim();
