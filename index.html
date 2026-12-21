@@ -382,10 +382,11 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .fg-cel{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.55em;font-weight:700;color:#13203a;line-height:1.15}
 .fg-sub{font-size:.9em;color:#6a6f7d;margin-top:.2em}
 .fg-body{column-gap:8mm;column-rule:1px solid #e6dcc8}
-.fg-song{break-inside:avoid;page-break-inside:avoid;margin-bottom:1em}
+.fg-song{break-inside:auto;margin-bottom:1em}
+.fg-keep{break-inside:avoid;page-break-inside:avoid}
 .fg-mom{font-family:Inter,Arial,sans-serif;font-size:.68em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b48f55}
 .fg-tit{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:1.25em;color:#13203a;line-height:1.15;border-bottom:1px solid #d9cdb4;padding-bottom:.1em;margin-bottom:.35em}
-.fg-st{line-height:1.3;margin-bottom:.55em;white-space:pre-wrap}
+.fg-st{line-height:1.3;margin-bottom:.55em;white-space:pre-wrap;break-inside:avoid;page-break-inside:avoid}
 .fg-rit{font-weight:700}
 .fg-rep{font-style:italic;font-weight:700}
 .fg-none{margin:0}
@@ -1139,9 +1140,9 @@ function prepLines(txt){
 const REP_RE=/^\s*rit(?:ornello)?\s*[.:]?\s*(?:\(?\s*(?:bis|x\s*\d)\s*\)?)?\s*$/i;
 function parseSong(txt){
   const st=[];let cur=[];const push=()=>{if(cur.length){st.push(cur);cur=[];}};
-  const TAIL_RE=/(?:\s{2,}|\s+(?=RIT))(?:RIT|Rit|rit)(?:ornello)?\s*[.:]?\s*$/;
+  const TAIL_RE=/(?:\s+|(?<=[.,;:!?)\]]))\s*\(?(?:RIT|Rit|rit)(?:ornello)?\.?\)?\s*[.:]?\s*$/;
   prepLines(txt).forEach(L=>{const tt=L.t.replace(/\[[^\]]*\]/g,'');if(!tt.trim()&&!/\[/.test(L.t)){push();return;}if(REP_RE.test(tt)){push();st.push('REP');return;}
-    if(TAIL_RE.test(L.t)){cur.push({t:L.t.replace(TAIL_RE,''),b:L.b});push();st.push('REP');return;}cur.push(L);});push();
+    if(TAIL_RE.test(L.t)){cur.push({t:L.t.replace(TAIL_RE,'').replace(/\s+[.,;:]$/,''),b:L.b});push();st.push('REP');return;}cur.push(L);});push();
   const blocks=[];let rit=null;
   st.forEach(s=>{if(s==='REP'){blocks.push({k:'rep'});return;}
     const ls=s.slice();let isR=ls.every(l=>l.b);
@@ -1354,9 +1355,9 @@ function foglioForm(progId){
 async function buildFoglio(p,o){
   const rows=(p.scelte||[]).filter(x=>x&&x.c);const miss=[];
   const songs=[];rows.forEach(x=>{const c=cantoById(x.c);if(!c)return;const t=testoFor(c);
-    if(!t){miss.push(c.titolo);if(o.senza)songs.push({mom:MOM_L[x.m]||'',tit:c.titolo,html:''});return;}
+    if(!t){miss.push(c.titolo);if(o.senza)songs.push({mom:MOM_L[x.m]||'',tit:c.titolo,html:[]});return;}
     const P=parseSong(t.testo);
-    const html=P.blocks.map(b=>b.k==='rep'?`<div class="fg-st fg-rep">Rit.</div>`:`<div class="fg-st ${b.k==='rit'?'fg-rit':''}">${b.lines.map(l=>`<div>${esc(plainL(l))||'&nbsp;'}</div>`).join('')}</div>`).join('');
+    const html=P.blocks.map(b=>b.k==='rep'?`<div class="fg-st fg-rep">Rit.</div>`:`<div class="fg-st ${b.k==='rit'?'fg-rit':''}">${b.lines.map(l=>`<div>${esc(plainL(l))||'&nbsp;'}</div>`).join('')}</div>`);
     songs.push({mom:MOM_L[x.m]||'',tit:c.titolo,html});});
   let salmo='';
   if(o.salmo&&!rows.some(x=>/salmo/i.test(x.m))){toast('Preparo il foglio…');
@@ -1364,7 +1365,8 @@ async function buildFoglio(p,o){
       const ps=L&&(L.letture||[]).find(x=>x.k==='PS');if(ps&&ps.rit)salmo=`<div class="fg-song"><div class="fg-mom">Salmo responsoriale${ps.rif?' · '+esc(ps.rif.replace(/\.$/,'')):''}</div><div class="fg-st fg-rit"><div>${esc(decEnt(ps.rit))}</div></div></div>`;}catch(e){}}
   // il salmo va dopo l'atto penitenziale / Gloria, prima dell'Alleluia
   const iAll=songs.findIndex(s=>/alleluia|acclamazione/i.test(s.mom));
-  const parts=songs.map(s=>`<div class="fg-song">${s.mom?`<div class="fg-mom">${esc(s.mom)}</div>`:''}<div class="fg-tit">${esc(s.tit)}</div>${s.html}</div>`);
+  /* titolo e prima strofa restano insieme; le strofe successive possono passare alla colonna o alla pagina dopo, così non restano spazi vuoti */
+  const parts=songs.map(s=>`<div class="fg-song"><div class="fg-keep">${s.mom?`<div class="fg-mom">${esc(s.mom)}</div>`:''}<div class="fg-tit">${esc(s.tit)}</div>${s.html[0]||''}</div>${s.html.slice(1).join('')}</div>`);
   if(salmo){const at=iAll>=0?iAll:Math.min(parts.length,songs.findIndex(s=>/offert/i.test(s.mom))>=0?songs.findIndex(s=>/offert/i.test(s.mom)):2);parts.splice(at,0,salmo);}
   if(!parts.length){toast('Questo programma non ha canti');return;}
   const n=nome();const nm=n.match(/^(.*?)\s*[“"](.+?)[”"]\s*$/);
