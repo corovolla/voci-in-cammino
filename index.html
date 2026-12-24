@@ -392,6 +392,16 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .fg-none{margin:0}
 .fg-foot{text-align:center;font-size:.8em;color:#6a6f7d;margin-top:1em;border-top:1px solid #e6dcc8;padding-top:.5em}
 .fg-pt{width:100%;border-collapse:collapse}.fg-pt td{padding:0;vertical-align:top}.fg-sp{height:0}
+/* foglio su 2 pagine: pagine e colonne fisse */
+.fg-sheet.fg-fix{min-height:0;padding:0;position:relative;overflow:hidden;flex:0 0 auto}
+.fg-in{position:absolute;display:flex;flex-direction:column}
+.fg-cols{flex:1;min-height:0;display:flex}
+.fg-col{flex:1 1 0;min-width:0;position:relative}
+.fg-col+.fg-col::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--gap)/-2);border-left:1px solid #e6dcc8}
+.fg-b{overflow:hidden}
+.fg-b .fg-st{margin:0;line-height:inherit}
+.fg-b .fg-st>div{padding-left:1em;text-indent:-1em}
+.fg-fix .fg-foot{margin-top:0}
 .fg-warn{background:#fff6e0;color:#5a4410;padding:10px 16px;font:14px Inter,Arial,sans-serif}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 /* ===== Libretto ===== */
@@ -1345,13 +1355,13 @@ function foglioForm(progId){
     <div class="field"><label>Riga sotto il titolo</label><input id="sub" maxlength="140" value="${esc(fLong(p.data)+(p.ora?' · ore '+p.ora:'')+(p.luogo?' · '+p.luogo:''))}"></div>
     <div class="row2"><div class="field"><label>Formato</label><select id="fmt"><option value="A4">A4</option><option value="A5">A5</option></select></div>
     <div class="field"><label>Colonne</label><select id="col"><option value="2">Due colonne</option><option value="1">Una colonna</option></select></div></div>
-    <label class="chk"><input type="checkbox" id="fit" checked> Stringi tutto in una sola pagina</label>
+    <div class="field"><label>Pagine</label><select id="fit"><option value="1">Stringi su una sola pagina</option><option value="2">Stringi su 2 pagine (fronte e retro)</option><option value="0">Senza stringere</option></select></div>
     <label class="chk"><input type="checkbox" id="salmo" checked> Aggiungi il ritornello del salmo responsoriale</label>
     <label class="chk"><input type="checkbox" id="senza" checked> Mostra anche i canti senza testo (solo il titolo)</label>
     <p class="muted" style="font-size:13px;margin:8px 0 6px">Il foglio contiene solo le parole, senza accordi. Poi potrai stamparlo o salvarlo in PDF.</p>
     ${foot('Crea foglio')}</form>`,m=>{
     m.querySelector('#f').onsubmit=e=>{e.preventDefault();const g=id=>m.querySelector('#'+id);
-      const o={tit:g('tit').value.trim()||'Santa Messa',sub:g('sub').value.trim(),fmt:g('fmt').value,col:+g('col').value,salmo:g('salmo').checked,senza:g('senza').checked,fit:g('fit').checked};
+      const o={tit:g('tit').value.trim()||'Santa Messa',sub:g('sub').value.trim(),fmt:g('fmt').value,col:+g('col').value,salmo:g('salmo').checked,senza:g('senza').checked,fit:+g('fit').value};
       closeModal();buildFoglio(p,o).catch(er=>toast('Foglio non riuscito: '+(er&&er.message||er)));};
   });
 }
@@ -1382,7 +1392,8 @@ async function buildFoglio(p,o){
   const old=document.getElementById('libv');if(old)old.remove();
   let ps=document.getElementById('libprint');if(!ps){ps=document.createElement('style');ps.id='libprint';document.head.appendChild(ps);}
   let pt=A4?11:9.5;
-  if(o.fit){/* misura con una copia nascosta alla larghezza di stampa e riduce il carattere finché sta in una pagina */
+  if(o.fit===2){await foglioDuePagine({songs,salmo,iAll,head,foot,miss,A4,col:o.col,fmt:o.fmt,ps});return;}
+  if(o.fit===1){/* misura con una copia nascosta alla larghezza di stampa e riduce il carattere finché sta in una pagina */
     const W=A4?210-2*13:148-2*9,H=(A4?297-24:210-18)-2;
     const tmp=document.createElement('div');tmp.className='fg-sheet';tmp.style.cssText=`position:absolute;left:-10000px;top:0;visibility:hidden;width:${W}mm;padding:0;box-shadow:none;min-height:0`;
     tmp.innerHTML=head+`<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>`+foot;document.body.appendChild(tmp);
@@ -1395,6 +1406,66 @@ async function buildFoglio(p,o){
   v.innerHTML=`<div class="lib-bar"><div><b>Foglio dei canti</b> <span style="color:#c9cdd8;font-size:13px">· ${esc(o.fmt)} · ${songs.length} canti${miss.length?` · ${miss.length} senza testo`:''}</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div>
     ${miss.length?`<div class="fg-warn">Senza testo: ${miss.map(esc).join(', ')}. Per aggiungerlo, carica nella cartella «Testi e accordi» un documento con lo stesso nome dello spartito.</div>`:''}
     <div class="lib-pages"><div class="fg-sheet ${A4?'a4':'a5'}" style="font-size:${pt}pt"><table class="fg-pt"><thead><tr><td><div class="fg-sp"></div></td></tr></thead><tfoot><tr><td><div class="fg-sp"></div></td></tr></tfoot><tbody><tr><td>${head}<div class="fg-body" style="column-count:${o.col}">${parts.join('')}</div>${foot}</td></tr></tbody></table></div></div>`;
+  document.body.appendChild(v);fitViewer();
+  v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
+}
+
+/* Foglio stretto su 2 pagine: prima riduce margini e interlinea, poi il carattere (mai sotto 10 pt in A4, 8,5 pt in A5).
+   A parità di carattere sceglie la disposizione che non spezza un canto tra la prima e la seconda pagina. */
+async function foglioDuePagine({songs,salmo,iAll,head,foot,miss,A4,col,fmt,ps}){
+  const PX=96/25.4,PW=A4?210:148,PH=(A4?297:210)-0.5;
+  const list=songs.map(s=>({h:`${s.mom?`<div class="fg-mom">${esc(s.mom)}</div>`:''}<div class="fg-tit">${esc(s.tit)}</div>`,b:s.html}));
+  if(salmo){const off=songs.findIndex(s=>/offert/i.test(s.mom));list.splice(iAll>=0?iAll:Math.min(list.length,off>=0?off:2),0,{h:'',b:[salmo.replace('<div class="fg-song">','<div>')]});}
+  const blocks=[];list.forEach((s,i)=>{const bs=[s.h+(s.b[0]||''),...s.b.slice(1)];bs.forEach((h,k)=>blocks.push({h,song:i,last:k===bs.length-1}));});
+  /* lh interlinea, gp spazio tra strofe, m margini in mm, hd scala dell'intestazione */
+  const TIGHT=[{lh:1.3,gp:.55,sg:1,m:A4?12:9,gap:8,hd:1},{lh:1.21,gp:.46,sg:.85,m:A4?10.5:8,gap:7,hd:.92},{lh:1.13,gp:.38,sg:.7,m:A4?9:7,gap:6,hd:.85}];
+  const MAX=A4?11:9.5,MIN=A4?10:8.5;
+  const box=document.createElement('div');box.className='fg-sheet';box.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden;padding:0;min-height:0;box-shadow:none';
+  document.body.appendChild(box);
+  const bHtml=(b,c)=>`<div class="fg-b" style="padding-bottom:${b.last?c.sg:c.gp}em">${b.h}</div>`;
+  const headH=c=>`<div style="font-size:${c.hd}em;overflow:hidden">${head}</div>`;
+  const measure=c=>{const W=PW-2*c.m,cw=(W-(col-1)*c.gap)/col;
+    box.style.fontSize=c.pt+'pt';box.style.width=W+'mm';
+    box.innerHTML=headH(c)+(foot?`<div style="overflow:hidden">${foot}</div>`:'')+`<div style="width:${cw}mm;line-height:${c.lh}">${blocks.map(b=>bHtml(b,c)).join('')}</div>`;
+    const k=box.children,hh=e=>e.getBoundingClientRect().height,em=c.pt*96/72;
+    c.head=hh(k[0]);c.foot=foot?hh(k[1]):0;
+    c.hs=[...k[k.length-1].children].map((e,i)=>({full:hh(e),net:hh(e)-(blocks[i].last?c.sg:c.gp)*em}));};
+  const pack=(c,keep,footFirst)=>{const inner=(PH-2*c.m)*PX-6;const pages=[Array.from({length:col},()=>[])];let ci=0,u=0;
+    const cap=pg=>inner-(pg===0?c.head+(footFirst?c.foot:0):c.foot);
+    const newPage=()=>{pages.push(Array.from({length:col},()=>[]));ci=0;u=0;};
+    for(let i=0;i<blocks.length;i++){
+      if(u>0&&u+c.hs[i].net>cap(pages.length-1)){
+        if(ci<col-1){ci++;u=0;}
+        else{newPage();
+          if(keep&&i>0&&blocks[i-1].song===blocks[i].song){/* porta tutto il canto alla pagina nuova */
+            let j=i;while(j>0&&blocks[j-1].song===blocks[i].song)j--;
+            const prev=pages[pages.length-2];const kept=prev.map(cl=>cl.filter(x=>x<j));
+            if(j>0&&kept.some(cl=>cl.length)){pages[pages.length-2]=kept;i=j;}}}}
+      pages[pages.length-1][ci].push(i);u+=c.hs[i].full;
+      if(pages.length>12)break;}
+    return pages;};
+  let best=null;
+  try{
+    box.innerHTML=head+blocks[0].h;box.getBoundingClientRect();
+    try{if(document.fonts){await Promise.all([document.fonts.load('700 16px "Cormorant Garamond"'),document.fonts.load('italic 600 16px "Cormorant Garamond"'),document.fonts.load('700 12px Inter')]);await document.fonts.ready;}}catch(e){}
+    let last=null;
+    for(let pt=MAX;pt>=MIN&&!best;pt-=.25){const cs=TIGHT.map(t=>({...t,pt}));cs.forEach(measure);
+      for(const keep of [true,false]){for(const c of cs){let pg=pack(c,keep,true);if(pg.length>1)pg=pack(c,keep,false);
+        if(pg.length<=2){best={c,pg};break;}}if(best)break;}
+      last=cs[cs.length-1];}
+    if(!best)best={c:last,pg:pack(last,false,false),over:true};
+  }finally{box.remove();}
+  const {c,pg,over}=best;const nP=pg.length;
+  const sheets=pg.map((cols,i)=>`<div class="fg-sheet fg-fix" style="width:${PW}mm;height:${PH}mm;font-size:${c.pt}pt;--gap:${c.gap}mm"><div class="fg-in" style="inset:${c.m}mm">
+    ${i===0?headH(c):''}<div class="fg-cols" style="gap:${c.gap}mm;line-height:${c.lh}">${cols.map(cl=>`<div class="fg-col">${cl.map(k=>bHtml(blocks[k],c)).join('')}</div>`).join('')}</div>${i===nP-1?foot:''}</div></div>`).join('');
+  ps.textContent=`@page{size:${A4?'A4':'A5'} portrait;margin:0}
+    @media print{html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#libv){display:none!important}#libv{position:static!important;overflow:visible!important;background:none!important}.lib-bar,.fg-warn{display:none!important}.lib-pages{padding:0!important;gap:0!important;display:block!important}.fg-sheet{box-shadow:none!important;margin:0!important;break-after:page;page-break-after:always}.fg-sheet:last-child{break-after:auto;page-break-after:auto}}`;
+  const old=document.getElementById('libv');if(old)old.remove();
+  const v=document.createElement('div');v.id='libv';v.className='libv';
+  v.innerHTML=`<div class="lib-bar"><div><b>Foglio dei canti</b> <span style="color:#c9cdd8;font-size:13px">· ${esc(fmt)} · ${nP} ${nP===1?'pagina':'pagine'} · carattere ${String(c.pt).replace('.',',')} pt · ${songs.length} canti${miss.length?` · ${miss.length} senza testo`:''}</span></div><div style="display:flex;gap:8px"><button class="btn gold sm" data-lib="print">Stampa o salva PDF</button><button class="btn ghost sm" data-lib="close">Chiudi</button></div></div>
+    ${over?`<div class="fg-warn">I canti non entrano in 2 pagine senza scendere sotto ${String(MIN).replace('.',',')} pt: il foglio ne occupa ${nP}. Per rientrare togli qualche canto dal programma${col===1?' o scegli due colonne':''}${A4?'':' o usa il formato A4'}.</div>`:''}
+    ${miss.length?`<div class="fg-warn">Senza testo: ${miss.map(esc).join(', ')}. Per aggiungerlo, carica nella cartella «Testi e accordi» un documento con lo stesso nome dello spartito.</div>`:''}
+    <div class="lib-pages">${sheets}</div>`;
   document.body.appendChild(v);fitViewer();
   v.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;if(b.dataset.lib==='print')window.print();else v.remove();});
 }
