@@ -311,7 +311,9 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .pj.ui{cursor:default}
 .pj-h{position:absolute;top:2.2vh;left:0;right:0;text-align:center;font:600 clamp(12px,2.4vh,26px) var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#b48f55;opacity:.85;pointer-events:none}
 .pj-h::after{content:'';display:block;width:min(30vw,260px);height:1px;margin:1.1vh auto 0;background:linear-gradient(90deg,transparent,rgba(180,143,85,.7),transparent)}
-.pj.black .pj-h,.pj.gap .pj-h{visibility:hidden}
+.pj.black .pj-h,.pj.gap .pj-h,.pj.imgs .pj-h{visibility:hidden}
+.pj.imgs .pj-s{inset:0}.pj-img{display:block;max-width:100vw;max-height:100vh;width:auto;height:auto;margin:auto;object-fit:contain}
+.pj.imgs .pj-t{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .pj-s{position:absolute;inset:9vh 5vw 4vh 5vw;display:flex;align-items:center;justify-content:center;text-align:center}
 .pj-t{max-width:100%;max-height:100%;font-family:Georgia,"Times New Roman",serif;line-height:1.28}
 .pj-t .l{display:block}
@@ -1115,7 +1117,7 @@ function loadTesti(){
 }
 function mergeTesti(){
   const seen=new Set();const out=[];
-  (S.testiDrive||[]).concat(S.testiJson||[]).forEach(t0=>{if(!t0||!t0.titolo||!t0.testo)return;const k=nt(t0.titolo);if(!k||seen.has(k))return;seen.add(k);
+  (S.testiDrive||[]).concat(S.testiJson||[]).forEach(t0=>{if(!t0||!t0.titolo||!t0.testo)return;const k=nt(t0.titolo)+'|'+nt(String(t0.autore||'').replace(/[()]/g,' '));if(!nt(t0.titolo)||seen.has(k))return;seen.add(k);
     const t=Object.assign({},t0);
     if(t.titolo===t.titolo.toUpperCase()&&/[A-Z]/.test(t.titolo)){const c=cantoFor(t);t.titolo=c?c.titolo:t.titolo.charAt(0)+t.titolo.slice(1).toLowerCase();}
     out.push(t);});
@@ -1123,8 +1125,12 @@ function mergeTesti(){
 }
 const nt=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();
 const ntBase=s=>nt(String(s||'').replace(/\.(pdf|docx?|odt|txt|md)$/i,'').replace(/_[^_]*_[^_]*$/,'').replace(/\(.*$/,''));
-function testoFor(c){if(!c)return null;return S.testi.find(t=>(t.drive&&t.drive===c.d)||(t.id&&t.id===c.id))||S.testi.find(t=>nt(t.titolo)===nt(c.titolo))||S.testi.find(t=>ntBase(t.titolo)===ntBase(c.titolo))||null;}
-function cantoFor(t){return S.canti.find(c=>(t.drive&&c.d===t.drive)||(t.id&&c.id===t.id))||S.canti.find(c=>nt(c.titolo)===nt(t.titolo))||S.canti.find(c=>ntBase(c.titolo)===ntBase(t.titolo))||null;}
+/* abbinamento testo-spartito: stesso titolo e, se entrambi lo indicano, stesso autore (tra parentesi nel nome del file) */
+const ntA=s=>nt(String(s||'').replace(/[()]/g,' '));
+function autMatch(a,b){a=ntA(a);b=ntA(b);if(!a||!b)return 1;if(a===b)return 3;if(a.includes(b)||b.includes(a))return 2;return 0;}
+function bestBy(list,ok,aut){let best=null,bs=0;list.forEach(x=>{if(!ok(x))return;const sc=autMatch(aut,x.autore);if(sc>bs){bs=sc;best=x;}});return best;}
+function testoFor(c){if(!c)return null;return S.testi.find(t=>(t.drive&&t.drive===c.d)||(t.id&&t.id===c.id))||bestBy(S.testi,t=>nt(t.titolo)===nt(c.titolo),c.autore)||bestBy(S.testi,t=>ntBase(t.titolo)===ntBase(c.titolo),c.autore)||null;}
+function cantoFor(t){return S.canti.find(c=>(t.drive&&c.d===t.drive)||(t.id&&c.id===t.id))||bestBy(S.canti,c=>nt(c.titolo)===nt(t.titolo),t.autore)||bestBy(S.canti,c=>ntBase(c.titolo)===ntBase(t.titolo),t.autore)||null;}
 const txIdx=t=>S.testi.indexOf(t);
 /* accordi: notazione italiana (Do Re Mi…) o inglese (C D E…) */
 const IT_N=['Do','Re','Mi','Fa','Sol','La','Si'],IT_V=[0,2,4,5,7,9,11],EN_N=['C','D','E','F','G','A','B'];
@@ -1199,10 +1205,10 @@ function buildSlides(items){
       parts.forEach(p=>sl.push({k:bb.k,lines:p,song:t.titolo}));});});
   return sl;
 }
-function project(items){
+function project(items,opt){opt=opt||{};
   if(!items.length){toast('Nessun testo da proiettare');return;}
   /* tra un canto e l'altro una schermata nera (si può disattivare dalla barra) */
-  const sl=[];buildSlides(items).forEach(x=>{if(x.k==='title'&&sl.length)sl.push({k:'gap'});sl.push(x);});let i=0,hideT=null;
+  const sl=[];if(opt.img)sl.push({k:'img',src:opt.img});buildSlides(items).forEach(x=>{if(x.k==='title'&&sl.length)sl.push({k:'gap'});sl.push(x);});let i=0,hideT=null;
   let gapOn=(()=>{try{return localStorage.getItem('pj_gap')!=='0';}catch(e){return true;}})();
   const el=document.createElement('div');el.className='pj ui';el.id='proj';
   const songs=[];sl.forEach((s,k)=>{if(s.k==='title')songs.push([k,s.titolo]);});
@@ -1212,14 +1218,15 @@ function project(items){
   document.body.appendChild(el);
   const box=el.querySelector('.pj-s'),tx=el.querySelector('.pj-t');
   const fit=()=>{let lo=14,hi=Math.max(40,window.innerHeight*(tx.classList.contains('title')?0.13:0.105));for(let k=0;k<14;k++){const mid=(lo+hi)/2;tx.style.fontSize=mid+'px';if(tx.scrollHeight<=box.clientHeight&&tx.scrollWidth<=box.clientWidth&&tx.offsetHeight<=box.clientHeight&&tx.offsetWidth<=box.clientWidth)lo=mid;else hi=mid;}tx.style.fontSize=Math.floor(lo)+'px';};
-  const show=()=>{const s=sl[i];el.classList.toggle('gap',s.k==='gap');if(s.k==='gap'){tx.className='pj-t';tx.innerHTML='';el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length+' · pausa';rmPush();return;}
+  const show=()=>{const s=sl[i];el.classList.toggle('gap',s.k==='gap');el.classList.toggle('imgs',s.k==='img');
+    if(s.k==='img'){tx.className='pj-t';tx.innerHTML=`<img class="pj-img" src="${esc(s.src)}" alt="">`;el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length+' · immagine';rmPush();return;}if(s.k==='gap'){tx.className='pj-t';tx.innerHTML='';el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length+' · pausa';rmPush();return;}
     tx.className='pj-t '+(s.k==='title'?'title':s.k==='rit'?'rit':'');
     tx.innerHTML=s.k==='title'?`${s.lab?`<span class="lb">${esc(s.lab)}</span>`:''}<span class="tt">${esc(s.titolo)}</span>`:s.lines.map(l=>`<span class="l">${esc(l)}</span>`).join('');
     tx.style.whiteSpace='nowrap';fit();if(parseFloat(tx.style.fontSize)<34){tx.style.whiteSpace='normal';fit();}
     el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length;const ss=el.querySelector('#pjs');if(ss){let cur=0;songs.forEach(([k])=>{if(k<=i)cur=k;});ss.value=cur;}rmPush();};
   const go=d=>{let n=Math.max(0,Math.min(sl.length-1,i+d));if(!gapOn)while(sl[n]&&sl[n].k==='gap'&&n>0&&n<sl.length-1)n+=d;if(n!==i){i=n;el.classList.remove('black');show();}};
   let rmCode='',rmN=0,rmT=null,rmBusy=false,pc=null,dc=null,offer='',rmLast=0;
-  const slidesInfo=sl.map(s=>s.k==='gap'?{t:'— schermo nero tra i canti —',h:0}:s.k==='title'?{t:(s.lab?s.lab+' · ':'')+s.titolo,h:1}:{t:(s.lines||[]).slice(0,2).join(' / ')});
+  const slidesInfo=sl.map(s=>s.k==='img'?{t:'— immagine di Natale —',h:0}:s.k==='gap'?{t:'— schermo nero tra i canti —',h:0}:s.k==='title'?{t:(s.lab?s.lab+' · ':'')+s.titolo,h:1}:{t:(s.lines||[]).slice(0,2).join(' / ')});
   const isDirect=()=>!!(dc&&dc.readyState==='open');
   const rmState=()=>{let cur=0;songs.forEach(([k])=>{if(k<=i)cur=k;});return {i,n:sl.length,songs,curSong:cur,black:el.classList.contains('black'),slides:slidesInfo,offer:isDirect()?'':offer,direct:isDirect()};};
   const rmPush=()=>{if(isDirect()){try{dc.send(JSON.stringify({st:rmState()}));}catch(e){}}};
@@ -1267,7 +1274,9 @@ function project(items){
 function progItems(p){const out=[];let miss=0;(p.scelte||[]).forEach(x=>{const c=cantoById(x.c);const t=testoFor(c);if(t)out.push({t,lab:MOM_L[x.m]||''});else if(c)miss++;});return {out,miss};}
 function projectProg(id){const p=S.progs.find(x=>x.id===id);if(!p)return;const {out,miss}=progItems(p);
   if(!out.length){toast('Nessun canto di questo programma ha ancora il testo');return;}
-  if(miss)toast(miss+(miss===1?' canto non ha':' canti non hanno')+' ancora il testo e non verrà proiettato');project(out);}
+  if(miss)toast(miss+(miss===1?' canto non ha':' canti non hanno')+' ancora il testo e non verrà proiettato');
+  /* Vigilia e Natale: prima dei canti si proietta l'immagine di Natale */
+  const md=String(p.data||'').slice(5);project(out,{img:md==='12-24'||md==='12-25'?'natale.jpg':''});}
 /* ---- libretto ---- */
 function librettoForm(progId){
   const p=progId&&S.progs.find(x=>x.id===progId);
