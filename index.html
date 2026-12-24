@@ -311,7 +311,7 @@ details.grp[open] summary{border-bottom:1px solid var(--line-2)}
 .pj.ui{cursor:default}
 .pj-h{position:absolute;top:2.2vh;left:0;right:0;text-align:center;font:600 clamp(12px,2.4vh,26px) var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#b48f55;opacity:.85;pointer-events:none}
 .pj-h::after{content:'';display:block;width:min(30vw,260px);height:1px;margin:1.1vh auto 0;background:linear-gradient(90deg,transparent,rgba(180,143,85,.7),transparent)}
-.pj.black .pj-h{visibility:hidden}
+.pj.black .pj-h,.pj.gap .pj-h{visibility:hidden}
 .pj-s{position:absolute;inset:9vh 5vw 4vh 5vw;display:flex;align-items:center;justify-content:center;text-align:center}
 .pj-t{max-width:100%;max-height:100%;font-family:Georgia,"Times New Roman",serif;line-height:1.28}
 .pj-t .l{display:block}
@@ -1191,22 +1191,25 @@ function buildSlides(items){
 }
 function project(items){
   if(!items.length){toast('Nessun testo da proiettare');return;}
-  const sl=buildSlides(items);let i=0,hideT=null;
+  /* tra un canto e l'altro una schermata nera (si può disattivare dalla barra) */
+  const sl=[];buildSlides(items).forEach(x=>{if(x.k==='title'&&sl.length)sl.push({k:'gap'});sl.push(x);});let i=0,hideT=null;
+  let gapOn=(()=>{try{return localStorage.getItem('pj_gap')!=='0';}catch(e){return true;}})();
   const el=document.createElement('div');el.className='pj ui';el.id='proj';
   const songs=[];sl.forEach((s,k)=>{if(s.k==='title')songs.push([k,s.titolo]);});
   el.innerHTML=`<div class="pj-h">${esc(cfg('parrocchia')||'Parrocchia Immacolata e San Michele')}</div><div class="pj-s"><div class="pj-t"></div></div><div class="pj-bar"><button data-pj="prev">◀</button><span id="pjc"></span><button data-pj="next">▶</button>
     ${songs.length>1?`<select id="pjs">${songs.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select>`:''}
-    <button data-pj="black">Schermo nero</button>${can3.proj()&&S.token?'<button data-pj="remote" id="pjrm">Telecomando</button>':''}<button data-pj="fs">Schermo intero</button><button data-pj="exit">Esci</button></div>`;
+    <button data-pj="black">Schermo nero</button><button data-pj="gap" id="pjgap">${gapOn?'Nero tra i canti: sì':'Nero tra i canti: no'}</button>${can3.proj()&&S.token?'<button data-pj="remote" id="pjrm">Telecomando</button>':''}<button data-pj="fs">Schermo intero</button><button data-pj="exit">Esci</button></div>`;
   document.body.appendChild(el);
   const box=el.querySelector('.pj-s'),tx=el.querySelector('.pj-t');
   const fit=()=>{let lo=14,hi=Math.max(40,window.innerHeight*(tx.classList.contains('title')?0.13:0.105));for(let k=0;k<14;k++){const mid=(lo+hi)/2;tx.style.fontSize=mid+'px';if(tx.scrollHeight<=box.clientHeight&&tx.scrollWidth<=box.clientWidth&&tx.offsetHeight<=box.clientHeight&&tx.offsetWidth<=box.clientWidth)lo=mid;else hi=mid;}tx.style.fontSize=Math.floor(lo)+'px';};
-  const show=()=>{const s=sl[i];tx.className='pj-t '+(s.k==='title'?'title':s.k==='rit'?'rit':'');
+  const show=()=>{const s=sl[i];el.classList.toggle('gap',s.k==='gap');if(s.k==='gap'){tx.className='pj-t';tx.innerHTML='';el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length+' · pausa';rmPush();return;}
+    tx.className='pj-t '+(s.k==='title'?'title':s.k==='rit'?'rit':'');
     tx.innerHTML=s.k==='title'?`${s.lab?`<span class="lb">${esc(s.lab)}</span>`:''}<span class="tt">${esc(s.titolo)}</span>`:s.lines.map(l=>`<span class="l">${esc(l)}</span>`).join('');
     tx.style.whiteSpace='nowrap';fit();if(parseFloat(tx.style.fontSize)<34){tx.style.whiteSpace='normal';fit();}
     el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length;const ss=el.querySelector('#pjs');if(ss){let cur=0;songs.forEach(([k])=>{if(k<=i)cur=k;});ss.value=cur;}rmPush();};
-  const go=d=>{const n=Math.max(0,Math.min(sl.length-1,i+d));if(n!==i){i=n;el.classList.remove('black');show();}};
+  const go=d=>{let n=Math.max(0,Math.min(sl.length-1,i+d));if(!gapOn)while(sl[n]&&sl[n].k==='gap'&&n>0&&n<sl.length-1)n+=d;if(n!==i){i=n;el.classList.remove('black');show();}};
   let rmCode='',rmN=0,rmT=null,rmBusy=false,pc=null,dc=null,offer='',rmLast=0;
-  const slidesInfo=sl.map(s=>s.k==='title'?{t:(s.lab?s.lab+' · ':'')+s.titolo,h:1}:{t:(s.lines||[]).slice(0,2).join(' / ')});
+  const slidesInfo=sl.map(s=>s.k==='gap'?{t:'— schermo nero tra i canti —',h:0}:s.k==='title'?{t:(s.lab?s.lab+' · ':'')+s.titolo,h:1}:{t:(s.lines||[]).slice(0,2).join(' / ')});
   const isDirect=()=>!!(dc&&dc.readyState==='open');
   const rmState=()=>{let cur=0;songs.forEach(([k])=>{if(k<=i)cur=k;});return {i,n:sl.length,songs,curSong:cur,black:el.classList.contains('black'),slides:slidesInfo,offer:isDirect()?'':offer,direct:isDirect()};};
   const rmPush=()=>{if(isDirect()){try{dc.send(JSON.stringify({st:rmState()}));}catch(e){}}};
@@ -1242,7 +1245,7 @@ function project(items){
   document.addEventListener('keydown',key,true);window.addEventListener('resize',show);
   el.addEventListener('mousemove',ui);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-pj]');
-    if(b){const a=b.dataset.pj;if(a==='prev')go(-1);else if(a==='next')go(1);else if(a==='black')el.classList.toggle('black');else if(a==='exit')exit();else if(a==='remote')rmStart();
+    if(b){const a=b.dataset.pj;if(a==='prev')go(-1);else if(a==='next')go(1);else if(a==='black')el.classList.toggle('black');else if(a==='gap'){gapOn=!gapOn;try{localStorage.setItem('pj_gap',gapOn?'1':'0');}catch(er){}b.textContent=gapOn?'Nero tra i canti: sì':'Nero tra i canti: no';if(!gapOn&&sl[i].k==='gap')go(1);}else if(a==='exit')exit();else if(a==='remote')rmStart();
       else if(a==='fs'){try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();}catch(err){}}ui();return;}
     if(e.target.closest('.pj-bar'))return;
     if(e.clientY>window.innerHeight*0.82){ui();return;}
