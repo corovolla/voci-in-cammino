@@ -1210,10 +1210,18 @@ function buildSlides(items){
       parts.forEach(p=>sl.push({k:bb.k,lines:p,song:t.titolo}));});});
   return sl;
 }
+/* strofe lunghe divise in più schermate, così il testo resta grande e leggibile da lontano */
+const PJ_MAXV=7,PJ_CPL=38;
+function pjVis(l){return Math.max(1,Math.ceil(String(l||'').length/PJ_CPL));}
+function pjSplit(arr){const out=[];arr.forEach(x=>{if(!x.lines||x.k==='title'){out.push(x);return;}
+  const tot=x.lines.reduce((a,l)=>a+pjVis(l),0);if(tot<=PJ_MAXV){out.push(x);return;}
+  let parts=Math.ceil(tot/PJ_MAXV),rest=tot,cur=[],v=0;
+  x.lines.forEach(l=>{const w=pjVis(l);if(cur.length&&(v+w>PJ_MAXV||(parts>1&&v>=rest/parts-.01))){out.push(Object.assign({},x,{lines:cur}));rest-=v;parts--;cur=[];v=0;}cur.push(l);v+=w;});
+  if(cur.length)out.push(Object.assign({},x,{lines:cur}));});return out;}
 function project(items,opt){opt=opt||{};
   if(!items.length){toast('Nessun testo da proiettare');return;}
   /* tra un canto e l'altro una schermata nera (si può disattivare dalla barra) */
-  const sl=[];if(opt.img)sl.push({k:'img',src:opt.img});buildSlides(items).forEach(x=>{if(x.k==='title'&&sl.length)sl.push({k:'gap'});sl.push(x);});let i=0,hideT=null;
+  const sl=[];if(opt.img)sl.push({k:'img',src:opt.img});pjSplit(buildSlides(items)).forEach(x=>{if(x.k==='title'&&sl.length)sl.push({k:'gap'});sl.push(x);});let i=0,hideT=null;
   let gapOn=(()=>{try{return localStorage.getItem('pj_gap')!=='0';}catch(e){return true;}})();
   const el=document.createElement('div');el.className='pj ui';el.id='proj';
   const songs=[];sl.forEach((s,k)=>{if(s.k==='title')songs.push([k,s.titolo]);});
@@ -1222,12 +1230,12 @@ function project(items,opt){opt=opt||{};
     <button data-pj="black">Schermo nero</button><button data-pj="gap" id="pjgap">${gapOn?'Nero tra i canti: sì':'Nero tra i canti: no'}</button>${can3.proj()&&S.token?'<button data-pj="remote" id="pjrm">Telecomando</button>':''}<button data-pj="fs">Schermo intero</button><button data-pj="exit">Esci</button></div>`;
   document.body.appendChild(el);
   const box=el.querySelector('.pj-s'),tx=el.querySelector('.pj-t');
-  const fit=()=>{let lo=14,hi=Math.max(40,window.innerHeight*(tx.classList.contains('title')?0.13:0.105));for(let k=0;k<14;k++){const mid=(lo+hi)/2;tx.style.fontSize=mid+'px';if(tx.scrollHeight<=box.clientHeight&&tx.scrollWidth<=box.clientWidth&&tx.offsetHeight<=box.clientHeight&&tx.offsetWidth<=box.clientWidth)lo=mid;else hi=mid;}tx.style.fontSize=Math.floor(lo)+'px';};
+  const fit=()=>{let lo=14,hi=Math.max(40,window.innerHeight*(tx.classList.contains('title')?0.14:0.12));for(let k=0;k<14;k++){const mid=(lo+hi)/2;tx.style.fontSize=mid+'px';if(tx.scrollHeight<=box.clientHeight&&tx.scrollWidth<=box.clientWidth&&tx.offsetHeight<=box.clientHeight&&tx.offsetWidth<=box.clientWidth)lo=mid;else hi=mid;}tx.style.fontSize=Math.floor(lo)+'px';};
   const show=()=>{const s=sl[i];el.classList.toggle('gap',s.k==='gap');el.classList.toggle('imgs',s.k==='img');
     if(s.k==='img'){tx.className='pj-t';tx.innerHTML=`<div class="pj-imgw"><img class="pj-img" src="${esc(s.src)}" alt=""><div class="pj-imgt"><div class="pj-imgp">${esc(cfg('parrocchia')||'Parrocchia Immacolata e San Michele')}</div><div class="pj-imgl"></div><div class="pj-imgn">NATALE ${esc(String(new Date().getFullYear()))}</div></div></div>`;el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length+' · immagine';rmPush();return;}if(s.k==='gap'){tx.className='pj-t';tx.innerHTML='';el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length+' · pausa';rmPush();return;}
     tx.className='pj-t '+(s.k==='title'?'title':s.k==='rit'?'rit':'');
     tx.innerHTML=s.k==='title'?`${s.lab?`<span class="lb">${esc(s.lab)}</span>`:''}<span class="tt">${esc(s.titolo)}</span>`:s.lines.map(l=>`<span class="l">${esc(l)}</span>`).join('');
-    tx.style.whiteSpace='nowrap';fit();if(parseFloat(tx.style.fontSize)<34){tx.style.whiteSpace='normal';fit();}
+    tx.style.whiteSpace='nowrap';fit();if(parseFloat(tx.style.fontSize)<window.innerHeight*0.075){tx.style.whiteSpace='normal';fit();}
     el.querySelector('#pjc').textContent=(i+1)+' / '+sl.length;const ss=el.querySelector('#pjs');if(ss){let cur=0;songs.forEach(([k])=>{if(k<=i)cur=k;});ss.value=cur;}rmPush();};
   const go=d=>{let n=Math.max(0,Math.min(sl.length-1,i+d));if(!gapOn)while(sl[n]&&sl[n].k==='gap'&&n>0&&n<sl.length-1)n+=d;if(n!==i){i=n;el.classList.remove('black');show();}};
   let rmCode='',rmN=0,rmT=null,rmBusy=false,pc=null,dc=null,offer='',rmLast=0;
@@ -1257,7 +1265,9 @@ function project(items,opt){opt=opt||{};
   const rmStart=()=>{if(rmCode)return;rmCode=String(1000+Math.floor(Math.random()*9000));setRm();toast('Sul telefono apri Telecomando e scrivi il codice '+rmCode,6000);rmPoll(true);newPeer();rmT=setInterval(()=>rmPoll(),1500);};
   const ui=()=>{el.classList.add('ui');clearTimeout(hideT);hideT=setTimeout(()=>el.classList.remove('ui'),2500);};
   const exit=()=>{if(rmT){clearInterval(rmT);try{if(isDirect())dc.send(JSON.stringify({st:{ended:true}}));if(pc)pc.close();}catch(e){}api('pjPoll',S.token,rmCode,{ended:true},rmN).catch(()=>{});}document.removeEventListener('keydown',key,true);window.removeEventListener('resize',show);clearTimeout(hideT);try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}el.remove();};
-  const key=e=>{const k=e.key;
+  const fsOk=!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!!el.requestFullscreen;
+  const fsAgain=()=>{if(fsOk&&!document.fullscreenElement&&document.body.contains(el)){try{el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}catch(er){}}};
+  const key=e=>{const k=e.key;if(k!=='Escape')fsAgain();
     if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();e.stopPropagation();go(1);}
     else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();e.stopPropagation();go(-1);}
     else if(k==='b'||k==='B'||k==='.'){e.preventDefault();el.classList.toggle('black');}
@@ -1270,10 +1280,12 @@ function project(items,opt){opt=opt||{};
     if(b){const a=b.dataset.pj;if(a==='prev')go(-1);else if(a==='next')go(1);else if(a==='black')el.classList.toggle('black');else if(a==='gap'){gapOn=!gapOn;try{localStorage.setItem('pj_gap',gapOn?'1':'0');}catch(er){}b.textContent=gapOn?'Nero tra i canti: sì':'Nero tra i canti: no';if(!gapOn&&sl[i].k==='gap')go(1);}else if(a==='exit')exit();else if(a==='remote')rmStart();
       else if(a==='fs'){try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();}catch(err){}}ui();return;}
     if(e.target.closest('.pj-bar'))return;
+    fsAgain();
     if(e.clientY>window.innerHeight*0.82){ui();return;}
     go(e.clientX<window.innerWidth/3?-1:1);});
   const ss=el.querySelector('#pjs');if(ss)ss.onchange=()=>{i=+ss.value;el.classList.remove('black');show();ui();};
-  try{if(el.requestFullscreen&&!/iPhone|iPad|iPod/.test(navigator.userAgent))el.requestFullscreen().catch(()=>{});}catch(e){}
+  try{if(fsOk)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}catch(e){}
+  document.addEventListener('fullscreenchange',()=>{if(document.body.contains(el))setTimeout(show,60);});
   show();ui();
 }
 function progItems(p){const out=[];let miss=0;(p.scelte||[]).forEach(x=>{const c=cantoById(x.c);const t=testoFor(c);if(t)out.push({t,lab:MOM_L[x.m]||''});else if(c)miss++;});return {out,miss};}
